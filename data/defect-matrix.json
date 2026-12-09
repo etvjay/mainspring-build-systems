@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T10:46:21.508Z",
+  "generatedAt": "2026-12-09T11:04:11.614Z",
   "tree": "mainspring@a1ba7f4",
   "suite": "02-evaluation-system/defects (vitest, six replay scenarios)",
   "baselineExitCode": 1,

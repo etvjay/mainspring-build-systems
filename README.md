@@ -14,11 +14,13 @@ and measured durations, each traceable to a file in [`data/`](data/). **Replay e
 reintroduces each of the six defects found in one day and shows whether the harness notices:
 [`02-evaluation-system/defects/`](02-evaluation-system/defects/).
 
-The result is mixed, and the mix is the point. Six of six defect probes are effective under mutation. But one
-of the six fixes is **not in the shipped tree**: the double-hashed agreement id is still there at commit
-`a1ba7f4`. The harness catches it, CI does not, and the build was reported complete anyway. Sections
-[02](02-evaluation-system/README.md) and [05](05-findings/README.md) treat that as the central finding, not a
-footnote.
+The result is mixed, and the mix is the point. The 33-criterion harness scored the live build at **50.6 %**
+(65.8 % on the criteria a machine can judge): the protocol and security core passed, the first surface a judge
+touches scored zero. Six of six defect probes are effective under mutation — but one of the six fixes was
+**not in the shipped tree** for two heads: the double-hashed agreement id was still there at `a1ba7f4` and
+`a8d821d`. It was repaired in the merged head `702f57b`, and only then did the probe pass. CI was green
+throughout. Sections [02](02-evaluation-system/README.md) and [05](05-findings/README.md) treat that sequence
+as the central finding, not a footnote.
 
 ## Terms
 
@@ -49,7 +51,7 @@ Found in one day of wiring the console to the live registry. Full table with sym
 | D1 | Sample data rendered as live on a public URL | mode resolver defaults to live; mock opt-in; banner; aggregation tests | test + runtime check | catches |
 | D2 | Success reported over a reverted transaction | `receipt.status === "success"` or throw | runtime check + test | catches |
 | D3 | Flat 250k gas cap under a 262,146-gas call | gas estimated per call and padded; floors | runtime check + test | catches |
-| D4 | Already-bytes32 id hashed again → every post-registration call hits a missing agreement | **none in the shipped tree** | **missing** | catches — and the shipped tree fails |
+| D4 | Already-bytes32 id hashed again → every post-registration call hits a missing agreement | `agreementIdBytes` passes bytes32 through (merged `702f57b`); absent at `a1ba7f4` and `a8d821d` | runtime + test | catches — failed on two shipped heads, passes on the merged one |
 | D5 | Evidence expiry below the on-chain floor | reject `expiry < agreementEnd + dispute tail`; draft term covers it | runtime check + test | catches |
 | D6 | Valid signature over a zero policy hash presents as `BadSignature` | refuse to sign a zero hash; read policy at signing time | runtime check + document | catches |
 
@@ -74,6 +76,7 @@ pass.
 | Arc first log after subscribe | 195 ms | spike §5 |
 | Retention ceiling | 53 epochs = 742 mainnet days | spike §9, ADR 0003 |
 | Tests | 38 forge; 10 shared, 33 backend + 4 skipped, 18 console at the pinned commit (20 at bundle head `a8d821d`) | [`data/gates.json`](data/gates.json) |
+| Evaluation harness score | **50.6 %** overall; 17 pass / 5 fail / 2 blocked / 9 need human; 65.8 % on automatic criteria | [`data/eval-report.md`](data/eval-report.md) |
 
 ## Index
 
@@ -92,7 +95,7 @@ pnpm install --frozen-lockfile
 (make verify && make audit)          # the product's own gates
 
 cd ../mainspring-build-systems/02-evaluation-system/defects
-pnpm install && pnpm test            # baseline: 6 passing, 1 failing (D4)
+pnpm install && pnpm test            # a1ba7f4: 6 passing, 1 failing (D4); 702f57b: 7 passing
 pnpm matrix                          # 6 mutants; writes ../../data/defect-matrix.json
 ```
 

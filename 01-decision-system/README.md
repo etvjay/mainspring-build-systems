@@ -66,8 +66,9 @@ in the rule. That is the property worth copying: a guardrail without an incident
 
 **Did.** It forced two expensive corrections before they were expensive: the domain rename before deployment,
 and the per-principal Seal client before the privacy claim was published. It also produced a guard for every
-high-reversal-cost decision except one — the double-hashed agreement id, which never got a ledger entry, never
-got a guard, and is still live at `a1ba7f4` ([D4](../data/defects.json)).
+high-reversal-cost decision except one — the double-hashed agreement id, which never got a ledger entry and
+never got a guard. It was live at `a1ba7f4` and `a8d821d` and repaired only after the replay suite found it
+([D4](../data/defects.json)).
 
 **Did not.** The ledger has no outcome field, no owner, and no review date. A decision whose evidence expires
 (network parameters, dependency versions, a hackathon deadline) is not flagged. Guard citations are manual:

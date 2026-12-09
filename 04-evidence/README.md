@@ -109,7 +109,15 @@ Walrus liveness check: the evidence blob `EO-y3cNnSzNWg2uhzjcYSE3dRD72L9WZSwDU2m
 774 bytes, 237 distinct byte values, 38.6 % printable — ciphertext, retrievable today. This proves the storage
 layer is live; it does not prove the bytes decrypt to a particular agreement, because no session key was used.
 
-## 5. What this evidence does not establish
+## 5. The evaluation harness
+
+The rubric's automated half was run against this deployment by the evaluation thread: **50.6 % overall,
+65.8 % on automatic criteria, 17 pass / 5 fail / 2 blocked / 9 need human**, in 185 s. It exercised the live
+flow, the browser, a clean-clone build, and the security gates. Verbatim:
+[`data/eval-report.md`](../data/eval-report.md). That is the strongest single piece of evidence in this
+repository *against* the build: the protocol core passes, the judge-facing surface does not.
+
+## 6. What this evidence does not establish
 
 - **The UI session is not re-run here.** It was performed by the console thread and reported with hashes; the
   hashes and the resulting live state are consistent, but this document did not click through the UI.
@@ -117,6 +125,8 @@ layer is live; it does not prove the bytes decrypt to a particular agreement, be
   not a fact.
 - **The Walrus site is not durable evidence.** It is published on testnet with 53 epochs; the site object
   exists, the public proxy URL from the run was a sandbox address and should not be relied on.
-- **The evaluation score is missing** ([02](../02-evaluation-system/README.md#gap-the-harness-report)).
+- **The evaluation score is one run against one deployment.** It is 50.6 % overall, measured on 2026-12-09
+  ([02](../02-evaluation-system/README.md#the-harness-run)); the merged tree has no re-scored run, and two of
+  its failures (R3, R4) plus one blocker (E1) were addressed after the run.
 - **Gas and latency numbers are recorded measurements**, not re-measured here. They come from the spike and
   console reports; their commands are named in `METHOD.md`.

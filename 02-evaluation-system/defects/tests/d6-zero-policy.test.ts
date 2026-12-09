@@ -40,7 +40,11 @@ it("D6: a zero policy hash produces a different attestation digest", () => {
 it("D6: the shipped verifier route refuses to sign a zero policy hash", () => {
   const verify = source("frontend/src/routes/verify.tsx");
   const guard = verify.indexOf("No policy hash to sign against");
-  const sign = verify.lastIndexOf("await signTypedDataWithLocalKey");
+  const sign = Math.min(
+    ...["await signAttestationLocally", "await signTypedDataWithLocalKey", "await signer.mutateAsync"]
+      .map((call) => verify.indexOf(call))
+      .filter((index) => index > 0),
+  );
 
   expect(guard).toBeGreaterThan(-1);
   expect(sign).toBeGreaterThan(-1);

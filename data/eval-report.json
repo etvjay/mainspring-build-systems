@@ -1,0 +1,26 @@
+{
+  "source": "reports/eval-automation.md (captain drive), harness branch eval-harness commit c4dda95",
+  "run_date": "2026-12-09",
+  "wall_clock_seconds": 185,
+  "overall_pct": 50.6,
+  "automatic_only_pct": 65.8,
+  "counts": { "pass": 17, "fail": 5, "blocked": 2, "needs_human": 9, "total": 33 },
+  "groups": [
+    { "group": "protocol", "weight": 40, "pass": 10, "fail": 1, "blocked": 1, "needs_human": 6, "score_pct": 55.6, "weighted": 22.22 },
+    { "group": "security", "weight": 25, "pass": 5, "fail": 0, "blocked": 0, "needs_human": 1, "score_pct": 83.3, "weighted": 20.83 },
+    { "group": "experience", "weight": 20, "pass": 0, "fail": 2, "blocked": 1, "needs_human": 2, "score_pct": 0.0, "weighted": 0.0 },
+    { "group": "reproducibility", "weight": 15, "pass": 2, "fail": 2, "blocked": 0, "needs_human": 0, "score_pct": 50.0, "weighted": 7.5 }
+  ],
+  "failures": [
+    { "id": "P14", "finding": "next stage remained LOCKED until the payee called openStage", "disposition": "criterion/design mismatch; ADR 0009 records explicit payee open as the intended semantics" },
+    { "id": "E3", "finding": "axe: 1 critical aria-valid-attr-value (dashboard), 1 serious aria-progressbar-name (agreement)", "disposition": "open" },
+    { "id": "E4", "finding": "390px horizontal overflow: agreement +6px, chain state +186px", "disposition": "open" },
+    { "id": "R3", "finding": "infra Makefile migrate filter used @milestone/backend; pnpm matched nothing and exited 0", "disposition": "fixed in merged commit 34cb7c4" },
+    { "id": "R4", "finding": "registry address hardcoded in three places outside packages/shared", "disposition": "backend scripts and tests now read @mainspring/shared; two test pins remain" }
+  ],
+  "blocked": [
+    { "id": "E1", "finding": "public console shipped no party token; draft endpoint 500 due to empty Sui writer wallet" },
+    { "id": "P13", "finding": "no receipt-written event within 60s; no endpoint exposes writeback state" }
+  ],
+  "needs_human": ["P1", "P5", "P6", "P8", "P11", "P15", "S6", "E2", "E5"]
+}

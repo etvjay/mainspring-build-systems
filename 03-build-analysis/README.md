@@ -91,7 +91,9 @@ pattern unsafe", not "does this system mean what it says".
 
 **The gate is necessary and insufficient.** It caught the one Medium contract finding and cleared a
 dependency tree of 16 advisories, which is real. It cannot substitute for a behavioural probe, and the
-shipped tree proves it: all seven gates are green on a tree that double-hashes every post-registration id.
+sequence proves it: all seven gates were green on `a1ba7f4` and `a8d821d`, both of which double-hashed every
+post-registration id. The repair in `702f57b` changed no gate result — it changed a replay probe from fail to
+pass.
 
 ## Reproduce
 

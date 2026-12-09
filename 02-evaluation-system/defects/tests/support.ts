@@ -19,6 +19,8 @@ export function evaluate(expression: string, scope: Record<string, unknown>): un
   const stripped = expression
     .replace(/:\s*(string|number|bigint|boolean)\b/g, "")
     .replace(/\bas\s+`0x\$\{string\}`/g, "")
+    .replace(/\bas\s+Hex\b/g, "")
+    .replace(/:\s*Hex\b/g, "")
     .replace(/\bas\s+const\b/g, "");
   const names = Object.keys(scope);
   // eslint-disable-next-line no-new-func

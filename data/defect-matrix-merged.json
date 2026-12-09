@@ -1,0 +1,78 @@
+{
+  "generatedAt": "2026-12-09T11:04:23.308Z",
+  "tree": "mainspring@702f57b",
+  "suite": "02-evaluation-system/defects (vitest, six replay scenarios)",
+  "baselineExitCode": 0,
+  "baseline": {
+    "tests/d1-sample-data.test.ts": "passed",
+    "tests/d2-reverted-receipt.test.ts": "passed",
+    "tests/d3-gas-cap.test.ts": "passed",
+    "tests/d4-double-hash.test.ts": "passed",
+    "tests/d5-expiry-floor.test.ts": "passed",
+    "tests/d6-zero-policy.test.ts": "passed"
+  },
+  "defects": [
+    {
+      "id": "D1",
+      "name": "Sample data rendered as live",
+      "probe": "tests/d1-sample-data.test.ts",
+      "file": "frontend/src/config.ts",
+      "direction": "reintroduce",
+      "baseline": "passed",
+      "mutant": "failed",
+      "effective": true
+    },
+    {
+      "id": "D2",
+      "name": "Success reported over a reverted transaction",
+      "probe": "tests/d2-reverted-receipt.test.ts",
+      "file": "backend/src/chain/arc.ts",
+      "direction": "reintroduce",
+      "baseline": "passed",
+      "mutant": "failed",
+      "effective": true
+    },
+    {
+      "id": "D3",
+      "name": "Flat 250k gas cap under a 262,146-gas call",
+      "probe": "tests/d3-gas-cap.test.ts",
+      "file": "backend/src/chain/arc.ts",
+      "direction": "reintroduce",
+      "baseline": "passed",
+      "mutant": "failed",
+      "effective": true
+    },
+    {
+      "id": "D4",
+      "name": "Bytes32 agreement id hashed twice",
+      "probe": "tests/d4-double-hash.test.ts",
+      "file": "frontend/src/lib/chain/registry.ts",
+      "direction": "reintroduce",
+      "baseline": "passed",
+      "mutant": "failed",
+      "effective": true
+    },
+    {
+      "id": "D5",
+      "name": "Evidence expiry below the on-chain floor",
+      "probe": "tests/d5-expiry-floor.test.ts",
+      "file": "backend/src/index.ts",
+      "direction": "reintroduce",
+      "baseline": "passed",
+      "mutant": "failed",
+      "effective": true
+    },
+    {
+      "id": "D6",
+      "name": "Attestation signed over a zero policy hash",
+      "probe": "tests/d6-zero-policy.test.ts",
+      "file": "frontend/src/routes/verify.tsx",
+      "direction": "reintroduce",
+      "baseline": "passed",
+      "mutant": "failed",
+      "effective": true
+    }
+  ],
+  "caught": 6,
+  "total": 6
+}

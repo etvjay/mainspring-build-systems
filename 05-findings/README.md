@@ -9,7 +9,9 @@ one decision never written down is the one still broken.
 
 **2. Rubrics and probes answer different questions, and you need both.** The 33-criterion rubric asks whether
 the build does what it claims. The replay suite asks whether the checks would notice if it stopped. A build can
-score well on the first and fail the second — this one does, at D4.
+score well on the first and fail the second — this one does, at D4. And a build can pass the hard protocol
+checks while scoring zero on the interface a judge touches, which is what the harness measured: 83 % security,
+56 % protocol, **0 % experience**.
 
 **3. Mutation is the cheap part.** Reintroducing each known defect in a scratch copy and requiring the probe to
 fail took one runner script and 14 seconds of compute. Without it, 6/6 "covered" would be an assertion about
@@ -37,15 +39,18 @@ error path for missing configuration — not a banner alone. A warning can be mi
 
 ## What failed
 
-1. **D4 is live at `a1ba7f4`.** The double-hashed id was reported fixed, and the fix is not in the shipped
-   tree. `idBytes = keccak256(toBytes(id))` still hashes a 32-byte id, and three routes still pass
-   `agreement.id`. The replay suite fails on the product's own HEAD. Any claim that the build is "verified
-   working" must carry this exception.
+1. **D4 was live at two shipped heads.** The double-hashed id was reported fixed and the fix was not in the
+   trees at `a1ba7f4` or `a8d821d`: `idBytes = keccak256(toBytes(id))` still hashed a 32-byte id. It was
+   repaired in the merged head `702f57b` (`agreementIdBytes`), and the probe then passed. The failure is the
+   sequence: two heads were shipped and reported complete while a known defect was still present.
 2. **Seven green gates certified the tree anyway.** This is the strongest evidence that the gate stack measures
    the wrong thing for semantic regressions. It does not mean the gates are useless; it means their green is
    routinely over-read.
-3. **The evaluation score does not exist yet.** The rubric has 33 criteria and a weight model, but no
-   per-criterion pass/fail table. This repository deliberately does not fill that gap with an estimate.
+3. **The build scored 50.6 %, and the first flow a judge touches is blocked.** The harness measured that
+   honestly: the published console shipped no party token, the hosted draft endpoint 500s on an empty Sui
+   wallet, the mobile chain-state table overflows by 186 px, and axe reports one critical accessibility
+   violation. The protocol core passed its hard checks; the product did not. A pitch that starts from "the
+   protocol works" would be true and misleading.
 4. **The decision ledger has no outcome or review field.** A decision whose evidence expires is not flagged,
    and guard citations are not checked by anything. The format is promising but unvalidated at six entries.
 5. **The replay suite is fitted to known defects.** 6/6 measures testability of the six guards, not discovery

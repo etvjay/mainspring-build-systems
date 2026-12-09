@@ -23,7 +23,7 @@ supports each, and the limit of each.
 | Every UI step was signed by its owning party | Copy with source | `data/signers.json`, console report | The session was not re-run here; hashes and live state are consistent |
 | A ciphertext blob is retrievable today | Re-run (HTTP GET) | `data/onchain.json#walrus_read` | Proves liveness, not that the bytes decrypt to a specific agreement |
 | The 33 criteria have weights 40/25/20/15 and 24 are automatable | Copy with source | `data/criteria.json` | The weights are a builder judgement, not an external standard |
-| The evaluation harness scores the build | **Not produced** | `TODO` in section 2 | `reports/eval-automation.md` and `mainspring/eval/` were absent at writing |
+| The evaluation harness scores the build | Re-run by another thread; copied with source | `data/eval-report.md`, `data/eval-report.json` | One run on 2026-12-09 against the then-current deployment; the merged tree has no re-scored run |
 
 ## Mutation procedure
 
@@ -49,7 +49,9 @@ of the reported fix (commits `3f5e1bd`, `b49dda2`/`2c6992d`, `35ca602`, `a1ba7f4
 - **Single environment.** Gate results come from one Linux machine; latency and gas come from one testnet
   window. Neither is a distribution.
 - **Time.** Testnet parameters, dependency advisories, and the deployed contract can change. The pin is
-  `a1ba7f4`, and on-chain reads are timestamped.
+  `a1ba7f4` for the defect matrix and `702f57b` for the merged re-run; on-chain reads are timestamped.
+- **Environment state.** The harness's blocked criteria (E1, P13) depend on a hosted API and a Sui wallet
+  balance at run time. They are observations of that deployment, not necessarily of the code.
 
 ## Reproduce
 

@@ -62,10 +62,19 @@ const defects = [
     name: "Bytes32 agreement id hashed twice",
     probe: "tests/d4-double-hash.test.ts",
     file: "frontend/src/lib/chain/registry.ts",
-    find: "export const idBytes = (id: string) => keccak256(toBytes(id));",
-    replace:
-      'export const idBytes = (id: string) => (id.startsWith("0x") && id.length === 66 ? id : keccak256(toBytes(id)));',
-    direction: "repair",
+    // Two shapes: before the repair the defect is live and the "mutant" is the fix; on the
+    // repaired tree the mutant reintroduces the defect.
+    repaired: {
+      find: "export const agreementIdBytes = (id: string): Hex => (BYTES32.test(id) ? (id as Hex) : keccak256(toBytes(id)));",
+      replace: "export const agreementIdBytes = (id: string): Hex => keccak256(toBytes(id));",
+      direction: "reintroduce",
+    },
+    broken: {
+      find: "export const idBytes = (id: string) => keccak256(toBytes(id));",
+      replace:
+        'export const idBytes = (id: string) => (id.startsWith("0x") && id.length === 66 ? id : keccak256(toBytes(id)));',
+      direction: "repair",
+    },
   },
   {
     id: "D5",
@@ -81,13 +90,7 @@ const defects = [
     name: "Attestation signed over a zero policy hash",
     probe: "tests/d6-zero-policy.test.ts",
     file: "frontend/src/routes/verify.tsx",
-    find: `      if (/^0x0{64}$/.test(String(attestation.policyHash))) {
-        toast.error("No policy hash to sign against", {
-          description: "The agreement's on-chain policy has not been read yet. Reload and try again.",
-        });
-        return;
-      }
-`,
+    find: /if \(\/\^0x0\{64\}\$\/\.test\([\s\S]{0,80}?\)\) \{[\s\S]*?return;\n\s*\}\n/,
     replace: "      // guard removed by the mutation runner\n",
     direction: "reintroduce",
   },
@@ -125,9 +128,15 @@ function mutantTree(defect) {
   });
   const file = join(dir, defect.file);
   const before = readFileSync(file, "utf8");
-  if (!before.includes(defect.find)) throw new Error(`${defect.id}: patch target not found in ${defect.file}`);
+  const found = defect.find instanceof RegExp ? defect.find.test(before) : before.includes(defect.find);
+  if (!found) throw new Error(`${defect.id}: patch target not found in ${defect.file}`);
   writeFileSync(file, before.replace(defect.find, defect.replace));
   return dir;
+}
+
+const registrySource = readFileSync(join(tree, "frontend/src/lib/chain/registry.ts"), "utf8");
+for (const defect of defects) {
+  if (defect.repaired) Object.assign(defect, registrySource.includes("export const agreementIdBytes") ? defect.repaired : defect.broken);
 }
 
 const baseline = new Map(runSuite(tree).tests.map((test) => [test.file, test.status]));
