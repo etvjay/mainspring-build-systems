@@ -1,0 +1,233 @@
+$ biome check backend packages scripts && pnpm --filter @mainspring/console lint
+Checked 62 files in 75ms. No fixes applied.
+$ eslint src
+$ pnpm --filter @mainspring/shared build && pnpm -r --parallel typecheck && tsc -p tsconfig.check.json --noEmit
+$ tsc -p tsconfig.json
+backend typecheck$ tsc -p tsconfig.json --noEmit
+frontend typecheck$ tsc --noEmit -p tsconfig.app.json
+packages/shared typecheck$ tsc -p tsconfig.json --noEmit
+packages/shared typecheck: Done
+backend typecheck: Done
+frontend typecheck: Done
+$ pnpm --filter @mainspring/shared build && pnpm -r test
+$ tsc -p tsconfig.json
+Scope: 3 of 4 workspace projects
+packages/shared test$ vitest run
+packages/shared test: 
+packages/shared test:  RUN  v5.1.2 /home/user/.capy/work/mainspring/packages/shared
+packages/shared test: 
+packages/shared test:  ✓ src/eip712.test.ts (6 tests) 8ms
+packages/shared test:  ✓ src/chain.test.ts (4 tests) 5ms
+packages/shared test: 
+packages/shared test:  Test Files  2 passed (2)
+packages/shared test:       Tests  10 passed (10)
+packages/shared test:    Start at  10:40:36
+packages/shared test:    Duration  469ms (import 85%, transform 8%, tests 5%, worker 2%)
+packages/shared test: 
+packages/shared test: Done
+backend test$ vitest run
+frontend test$ vitest run
+frontend test: 
+frontend test:  RUN  v5.1.2 /home/user/.capy/work/mainspring/frontend
+frontend test: 
+backend test: 
+backend test:  RUN  v5.1.2 /home/user/.capy/work/mainspring/backend
+backend test: 
+frontend test:  ✓ src/lib/format.test.ts (6 tests) 11ms
+frontend test:  ✓ src/lib/domain.test.ts (5 tests) 5ms
+frontend test:  ✓ src/config.test.ts (2 tests) 4ms
+backend test:  ✓ test/deployed.test.ts (3 tests) 225ms
+frontend test:  ✓ src/lib/portfolio.test.ts (2 tests) 3ms
+frontend test:  ✓ src/lib/chain/domain.test.ts (3 tests) 4ms
+frontend test: 
+frontend test:  Test Files  5 passed (5)
+frontend test:       Tests  18 passed (18)
+frontend test:    Start at  10:40:37
+frontend test:    Duration  791ms (import 65%, tests 17%, worker 14%, transform 3%)
+frontend test: 
+frontend test:     Isolate  5 workers spawned · ~118ms startup each (spawn + environment, per file)
+frontend test:              at least ~472ms faster with isolate: false — reuses workers across files instead of one per file
+frontend test: 
+frontend test: Done
+backend test: stdout | test/api-auth.test.ts > token scoping > rejects an unauthenticated mutation
+backend test: {"at":"2026-12-09T10:40:38.126Z","method":"POST","path":"/api/agreements","status":401,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > lets a party token register escrow
+backend test: {"at":"2026-12-09T10:40:38.137Z","method":"POST","path":"/api/agreements","status":200,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > refuses a party token asking for the verifier's evaluation
+backend test: {"at":"2026-12-09T10:40:38.141Z","method":"POST","path":"/api/agreements/0x01/milestones/0/evaluate","status":403,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > refuses a verifier token drafting or uploading evidence
+backend test: {"at":"2026-12-09T10:40:38.145Z","method":"POST","path":"/api/agreements","status":403,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > refuses a verifier token drafting or uploading evidence
+backend test: {"at":"2026-12-09T10:40:38.147Z","method":"POST","path":"/api/agreements/0x01/milestones/0/evidence","status":403,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > lets the verifier token evaluate
+backend test: {"at":"2026-12-09T10:40:38.150Z","method":"POST","path":"/api/agreements/0x01/milestones/0/evaluate","status":200,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > has no route that signs on the caller's behalf
+backend test: {"at":"2026-12-09T10:40:38.153Z","method":"POST","path":"/api/agreements/0x01/milestones/0/verify","status":404,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > has no route that signs on the caller's behalf
+backend test: {"at":"2026-12-09T10:40:38.155Z","method":"POST","path":"/api/agreements/0x01/milestones/0/simulate","status":404,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > has no route that signs on the caller's behalf
+backend test: {"at":"2026-12-09T10:40:38.157Z","method":"POST","path":"/api/agreements/0x01/milestones/0/open","status":404,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > has no route that signs on the caller's behalf
+backend test: {"at":"2026-12-09T10:40:38.159Z","method":"POST","path":"/api/agreements/0x01/withdraw","status":404,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > has no route that signs on the caller's behalf
+backend test: {"at":"2026-12-09T10:40:38.161Z","method":"POST","path":"/api/milestones/0x01/decision","status":404,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > has no route that signs on the caller's behalf
+backend test: {"at":"2026-12-09T10:40:38.162Z","method":"POST","path":"/api/agreements/0x01/sign","status":404,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > keeps reads open
+backend test: {"at":"2026-12-09T10:40:38.163Z","method":"GET","path":"/api/receipts","status":200,"ms":0,"mutation":false,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.165Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/evidence/upload","status":200,"agreement":"0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.165Z","method":"POST","path":"/api/evidence/upload","status":200,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.167Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/evidence/upload","status":403,"agreement":"0x1111111111111111111111111111111111111111111111111111111111111111"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.167Z","method":"POST","path":"/api/evidence/upload","status":403,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.168Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/agreements/draft","status":403}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.168Z","method":"POST","path":"/api/agreements/draft","status":403,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.170Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/agreements/0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c/milestones/0/evaluate","status":403}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.170Z","method":"POST","path":"/api/agreements/0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c/milestones/0/evaluate","status":403,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.171Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/milestones/0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c:0/commit","status":200,"agreement":"0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > scopes the public demo token to one agreement and the evidence routes
+backend test: {"at":"2026-12-09T10:40:38.171Z","method":"POST","path":"/api/milestones/0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c:0/commit","status":200,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > rate limits the demo token per IP
+backend test: {"at":"2026-12-09T10:40:38.174Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/evidence/upload","status":200,"agreement":"0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > rate limits the demo token per IP
+backend test: {"at":"2026-12-09T10:40:38.175Z","method":"POST","path":"/api/evidence/upload","status":200,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > rate limits the demo token per IP
+backend test: {"at":"2026-12-09T10:40:38.176Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/evidence/upload","status":200,"agreement":"0x7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > rate limits the demo token per IP
+backend test: {"at":"2026-12-09T10:40:38.176Z","method":"POST","path":"/api/evidence/upload","status":200,"ms":0,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > rate limits the demo token per IP
+backend test: {"at":"2026-12-09T10:40:38.177Z","demo":true,"ip":"::ffff:127.0.0.1","path":"/api/evidence/upload","status":429}
+backend test: 
+backend test: stdout | test/api-auth.test.ts > token scoping > rate limits the demo token per IP
+backend test: {"at":"2026-12-09T10:40:38.178Z","method":"POST","path":"/api/evidence/upload","status":429,"ms":1,"mutation":true,"caller":"::ffff:127.0.0.1"}
+backend test: 
+backend test:  ✓ test/api-auth.test.ts (13 tests) 75ms
+backend test:  ✓ test/guards.test.ts (4 tests) 36ms
+backend test:  ✓ test/eip712.test.ts (3 tests) 6ms
+backend test:  ✓ test/rules.test.ts (6 tests) 5ms
+backend test:  ✓ test/store.test.ts (4 tests) 5ms
+backend test:  ↓ test/integration/pg.test.ts (4 tests | 4 skipped)
+backend test: 
+backend test:  Test Files  6 passed | 1 skipped (7)
+backend test:       Tests  33 passed | 4 skipped (37)
+backend test:    Start at  10:40:37
+backend test:    Duration  2.17s (import 73%, tests 24%, worker 2%, transform 1%)
+backend test: 
+backend test:     Isolate  7 workers spawned · ~95ms startup each (spawn + environment, per file)
+backend test:              at least ~569ms faster with isolate: false — reuses workers across files instead of one per file
+backend test: 
+backend test: Done
+$ pnpm -r build
+packages/shared build$ tsc -p tsconfig.json
+packages/shared build: Done
+frontend build$ tsc -b && vite build
+backend build$ tsc -p tsconfig.json
+backend build: Done
+frontend build: vite v8.4.1 building client environment for production...
+frontend build: transforming...
+frontend build: [plugin rolldown:vite-resolve] Module "node:worker_threads" has been externalized for browser compatibility, imported by "/home/user/.capy/work/mainspring/node_modules/.pnpm/ox@0.14.67_typescript@5.9.3_zod@4.6.7/node_modules/ox/_esm/tempo/internal/virtualMasterPool.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+frontend build: ✓ 4130 modules transformed.
+frontend build: rendering chunks...
+frontend build: computing gzip size...
+frontend build: dist/index.html                                                     0.95 kB │ gzip:   0.48 kB
+frontend build: dist/assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2    7.50 kB
+frontend build: dist/assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2         9.00 kB
+frontend build: dist/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2            10.25 kB
+frontend build: dist/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2             11.23 kB
+frontend build: dist/assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2     12.10 kB
+frontend build: dist/assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2    15.19 kB
+frontend build: dist/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2              18.74 kB
+frontend build: dist/assets/inter-greek-wght-normal-CkhJZR-_.woff2                 18.99 kB
+frontend build: dist/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2          25.96 kB
+frontend build: dist/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2        40.40 kB
+frontend build: dist/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                 48.25 kB
+frontend build: dist/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2             85.06 kB
+frontend build: dist/assets/index-BboSqZta.css                                     52.51 kB │ gzip:  12.40 kB
+frontend build: dist/assets/rolldown-runtime-BLXQ4ufn.js                            0.77 kB │ gzip:   0.44 kB
+frontend build: dist/assets/react-BoasX6tA.js                                     248.12 kB │ gzip:  78.79 kB
+frontend build: dist/assets/index-Q9nb3-nv.js                                     387.14 kB │ gzip: 106.25 kB
+frontend build: dist/assets/wallet-34TyGgu_.js                                    400.07 kB │ gzip: 122.55 kB
+frontend build: 
+frontend build: ✓ built in 925ms
+frontend build: Done
+Compiling 22 files with Solc 0.8.28
+Solc 0.8.28 finished in 1.29s
+Compiler run successful!
+
+Ran 38 tests for test/ReactiveEventRegistry.t.sol:ReactiveEventRegistryTest
+[PASS] testAcceptsMaximumTerm() (gas: 304558)
+[PASS] testDomainSeparatorIsKeccakOfPublishedDomain() (gas: 6242)
+[PASS] testDomainSeparatorMatchesProtocolDomain() (gas: 6098)
+[PASS] testEscrowTransferFailureReverts() (gas: 1969824)
+[PASS] testInvoicePolicySettlesSingleStageInFull() (gas: 564353)
+[PASS] testNextSequenceTracksSubmissions() (gas: 565204)
+[PASS] testPolicyWithoutReleaseRecordsWithoutPaying() (gas: 497803)
+[PASS] testPublishedTypeStringsHashToConstants() (gas: 6378)
+[PASS] testRejectionLeavesFundsEscrowed() (gas: 542804)
+[PASS] testRejectsAlreadyExpiredEvidence() (gas: 308318)
+[PASS] testRejectsAttestationOnUnsubmittedStage() (gas: 379397)
+[PASS] testRejectsBadSequence() (gas: 480341)
+[PASS] testRejectsDoubleOpen() (gas: 351646)
+[PASS] testRejectsDuplicateAgreementId() (gas: 322397)
+[PASS] testRejectsEmptyPolicy() (gas: 49516)
+[PASS] testRejectsExpiredAttestation() (gas: 478019)
+[PASS] testRejectsInvalidV() (gas: 490528)
+[PASS] testRejectsMalformedSignature() (gas: 469917)
+[PASS] testRejectsMalleableSignature() (gas: 490768)
+[PASS] testRejectsNonPayeeOpen() (gas: 319270)
+[PASS] testRejectsNonPayeeSubmit() (gas: 320419)
+[PASS] testRejectsReplayedEvent() (gas: 581667)
+[PASS] testRejectsShortEvidenceExpiry() (gas: 352902)
+[PASS] testRejectsStaleEvidence() (gas: 484803)
+[PASS] testRejectsStalePolicyVersion() (gas: 495904)
+[PASS] testRejectsSubmitOnLockedStage() (gas: 323162)
+[PASS] testRejectsTermAboveCap() (gas: 50729)
+[PASS] testRejectsTooManyStages() (gas: 89963)
+[PASS] testRejectsUnknownAction() (gas: 484869)
+[PASS] testRejectsUnrecoverableSignature() (gas: 474351)
+[PASS] testRejectsWithdrawWithNothingPending() (gas: 34459)
+[PASS] testRejectsWrongSigner() (gas: 495897)
+[PASS] testRejectsZeroAddressParty() (gas: 79459)
+[PASS] testRejectsZeroAmountStage() (gas: 95434)
+[PASS] testRejectsZeroTerm() (gas: 50227)
+[PASS] testSplitPaymentPolicySettlesStageByStage() (gas: 574986)
+[PASS] testTwoPoliciesCoexistInOneDeployment() (gas: 1009505)
+[PASS] testWithdrawTransferFailureReverts() (gas: 2539066)
+Suite result: ok. 38 passed; 0 failed; 0 skipped; finished in 8.03ms (6.87ms CPU time)
+
+Ran 1 test suite in 8.74ms (8.03ms CPU time): 38 tests passed, 0 failed, 0 skipped (38 total tests)

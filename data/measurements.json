@@ -1,0 +1,62 @@
+{
+  "note": "Every value is copied from the named source file in the captain drive; none is recomputed except the gas-floor and digest checks in the defects suite.",
+  "seal": {
+    "source": "reports/walrus-seal-arc-spike.md \u00a73",
+    "threshold": "3-of-4",
+    "encrypt_1mb_ms": 372,
+    "ciphertext_overhead_bytes": 480,
+    "overhead_pct": 0.046,
+    "decrypt_cold_ms_range": [
+      324,
+      570
+    ],
+    "decrypt_warm_ms_range": [
+      46,
+      103
+    ],
+    "outsider_reject_ms": 149,
+    "wrong_id_reject_ms": 154,
+    "cross_principal_leak_ms": 103
+  },
+  "events": {
+    "source": "reports/walrus-seal-arc-spike.md \u00a75",
+    "sui_blob_registered_ms": 79,
+    "sui_blob_certified_ms": 142,
+    "arc_first_log_ms": 195,
+    "arc_block_ms_approx": 500
+  },
+  "gas": {
+    "source": "reports/walrus-seal-arc-spike.md \u00a74, reports/jam_01M9CNSP5G8FAS9R7QA1JAMQ6V.md",
+    "deploy_registry": 1335512,
+    "deploy_registry_hardened": 1345668,
+    "register_two_stages": 262146,
+    "register_before_generic": 215444,
+    "open_stage": [
+      31126,
+      31138
+    ],
+    "submit_evidence": [
+      84961,
+      102049
+    ],
+    "two_stage_lifecycle_total": 657719,
+    "lifecycle_final": 690377,
+    "deploy_usdc": "0.0267",
+    "lifecycle_usdc": "0.0132"
+  },
+  "retention": {
+    "source": "reports/walrus-seal-arc-spike.md \u00a79",
+    "max_epochs_per_purchase": 53,
+    "testnet_epoch_days": 1,
+    "mainnet_epoch_days": 14,
+    "dispute_tail_days": 30
+  },
+  "cost": {
+    "source": "reports/mainspring-build.md",
+    "note": "typical per-action costs observed in demo traffic; the two-stage registration measured 262,146 (ADR 0006) because registration gas scales with the dynamic amounts array",
+    "registration_typical": 217000,
+    "evidence": 102000,
+    "attest": 85000,
+    "withdraw": 51000
+  }
+}

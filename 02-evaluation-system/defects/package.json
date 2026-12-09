@@ -1,0 +1,15 @@
+{
+  "name": "@mainspring-research/defects",
+  "private": true,
+  "type": "module",
+  "description": "Replays the six real defects against a pinned checkout of the Mainspring build; the mutation runner proves each probe can fail.",
+  "scripts": {
+    "test": "vitest run",
+    "matrix": "node scripts/run-matrix.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "viem": "2.58.10",
+    "vitest": "5.1.2"
+  }
+}

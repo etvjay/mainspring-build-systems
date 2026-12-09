@@ -1,0 +1,106 @@
+{
+  "source": "reports/jam_01M9CNSP5G8FAS9R7QA1JAMQ6V.md, reports/walrus-seal-arc-spike.md \u00a719-21, git log on etvjay/mainspring",
+  "pinned_commit": "a1ba7f4c6e524242646ce1e2798eef4b2b519bc4",
+  "defects": [
+    {
+      "id": "D1",
+      "name": "Sample data rendered as live",
+      "symptom": "The public console build, with no VITE_API_MODE set, rendered invented agreements and 35,000 USDC of escrow as if they were live registry state.",
+      "found_by": "A reviewer reading the published URL; totals did not reconcile with any chain read.",
+      "guard": "resolveApiMode() defaults to http, mock is opt-in by name; a sidebar banner labels mock mode; a build without runtime-config raises missing_token instead of falling back; aggregation tests pin the arithmetic.",
+      "guard_type": [
+        "test",
+        "runtime check"
+      ],
+      "evidence": [
+        "frontend/src/config.ts",
+        "frontend/src/config.test.ts",
+        "frontend/src/lib/portfolio.test.ts",
+        "commit 3f5e1bd, merged 22e6f54"
+      ]
+    },
+    {
+      "id": "D2",
+      "name": "Success reported over a reverted transaction",
+      "symptom": "The console printed \"Settled and indexed\" for any mined transaction, including one that reverted.",
+      "found_by": "Comparing the UI receipt with the on-chain receipt status while wiring the live registry.",
+      "guard": "Every write checks receipt.status === \"success\" and throws otherwise (backend ArcClient.send; console sendCall).",
+      "guard_type": [
+        "runtime check",
+        "test"
+      ],
+      "evidence": [
+        "backend/src/chain/arc.ts:72",
+        "backend/src/index.ts:386",
+        "commit b49dda2"
+      ]
+    },
+    {
+      "id": "D3",
+      "name": "Flat 250k gas cap under a 262,146-gas call",
+      "symptom": "registerAgreement ran out of gas and reverted with empty data; the flat gas: 250_000 constant sat below the measured 262,146.",
+      "found_by": "The D2 fix surfaced the receipt; replaying the call with eth_call/estimateGas gave the measured cost.",
+      "guard": "Gas is estimated against the real sender and sent with margin: backend estimate*4 + 200k, floor 300k; console estimate + 20% + 20k.",
+      "guard_type": [
+        "runtime check",
+        "test"
+      ],
+      "evidence": [
+        "docs/adr/0006-generic-registry-policy-data.md",
+        "backend/src/chain/arc.ts:56-64",
+        "frontend/src/lib/chain/registry.ts:156-162",
+        "commit 2c6992d"
+      ]
+    },
+    {
+      "id": "D4",
+      "name": "Already-bytes32 agreement id hashed twice",
+      "symptom": "idBytes(agreement.id) hashed an id that was already bytes32, so every post-registration call targeted an agreement that does not exist; the registry answered NotPayee().",
+      "found_by": "Recovering the raw transaction: correct signer, calldata id 0x5972...2307, page id 0x8769...fb84.",
+      "guard": "NONE at HEAD. idBytes = keccak256(toBytes(id)) still hashes a 32-byte hex id; stage.tsx, evidence-upload.tsx and verify.tsx still pass agreement.id. The replay suite fails on the shipped tree.",
+      "guard_type": [
+        "missing"
+      ],
+      "evidence": [
+        "frontend/src/lib/chain/registry.ts:69",
+        "frontend/src/routes/stage.tsx:177",
+        "frontend/src/lib/api/http.ts:160",
+        "commit a1ba7f4 (HEAD)"
+      ]
+    },
+    {
+      "id": "D5",
+      "name": "Evidence expiry submitted below the on-chain floor",
+      "symptom": "The API returned agreementEnd + 5 minutes as evidence expiry where the registry requires agreementEnd + the 30-day dispute tail; every default evidence upload failed.",
+      "found_by": "The first live evidence upload after the gas fix; the revert named the floor.",
+      "guard": "The service rejects evidenceExpiresAt < agreementEnd + disputeTail before writing; the console drafts termEpochs = evidenceEpochs + 30, saturated at the 53-epoch cap.",
+      "guard_type": [
+        "runtime check",
+        "test"
+      ],
+      "evidence": [
+        "backend/src/index.ts:318-321",
+        "frontend/src/lib/api/http.ts:253-259",
+        "commit 35ca602"
+      ]
+    },
+    {
+      "id": "D6",
+      "name": "Valid signature over a zero policy hash",
+      "symptom": "A signature that was valid over policyHash = 0x00..00, policyVersion = 1 was rejected as BadSignature (0x5cd5d233); the contract reconstructs the digest from stored policy.",
+      "found_by": "Recovering the signature against each hypothesis until exactly one recovered to the verifier.",
+      "guard": "The verifier route refuses to sign when the policy hash is zero; the console reads policyHash/version from the registry at signing time and dry-runs the attestation.",
+      "guard_type": [
+        "runtime check",
+        "document",
+        "test"
+      ],
+      "evidence": [
+        "frontend/src/routes/verify.tsx:101-108",
+        "docs/arc-rpc-gotchas.md",
+        "reports/walrus-seal-arc-spike.md \u00a720",
+        "commit a1ba7f4"
+      ]
+    }
+  ]
+}

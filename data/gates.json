@@ -1,0 +1,31 @@
+{
+  "source": "handoffs/build-manifest.md \u00a7Gates (pinned commit a1ba7f4's delivery bundle); values are the build thread's recorded output, not re-run here unless marked",
+  "recorded": {
+    "clean_clone": "pnpm install --frozen-lockfile then make verify exit 0",
+    "contracts": "38/38 forge tests, fmt --check clean",
+    "tests": "shared 10/10, console 20/20, backend 33 passed + 4 skipped (Postgres integration)",
+    "audit": "exit 0: slither blocking [], semgrep 0 findings, gitleaks no leaks found, pnpm audit clean, licences 0 offenders / 0 unknowns, pins 0 problems, coverage lines 100 / statements 99.24 / branches 96.43 / functions 100",
+    "verified_contract": "0xe061688ea455d9b13801f7b52b99407d9514ad62, Sourcify exact_match, explorer is_verified, solc 0.8.28"
+  },
+  "rerun_here": {
+    "date": "2026-12-09",
+    "commit": "a1ba7f4c6e524242646ce1e2798eef4b2b519bc4",
+    "machine": "Ubuntu 24.04, node 24.22.3, pnpm 12.11.2, forge (solar 0.3.1), slither 0.11.6, semgrep (pipx), gitleaks 8.28.0",
+    "make_verify": "exit 0 \u2014 biome+eslint clean, typecheck \u00d73, tests shared 10/10, console 18/18, backend 33 passed + 4 skipped, vite build, forge fmt --check, forge tests 38/38",
+    "audit_targets": {
+      "slither": "exit 0, blocking [], 3 accepted timestamp Lows baselined",
+      "semgrep": "exit 0, 0 findings (p/typescript, p/secrets, p/nodejsscan)",
+      "gitleaks": "55 commits scanned, no leaks found",
+      "pnpm_audit": "No known vulnerabilities found",
+      "licences": "0 offenders, 0 unknowns, 47 packages",
+      "pins": "0 problems",
+      "coverage": "registry lines 100.00%, statements 99.24%, branches 96.43%, functions 100.00%; floors lines 95 / statements 95 / functions 100 / branches 90; exit 0"
+    },
+    "raw": [
+      "data/raw/make-verify.log",
+      "data/raw/slither.json",
+      "data/raw/gitleaks.log"
+    ],
+    "notes": "The manifest recorded console 20/20 at bundle head a8d821d; this checkout at a1ba7f4 has 18 console tests. Numbers differ because the trees differ; the gate itself passes on both."
+  }
+}

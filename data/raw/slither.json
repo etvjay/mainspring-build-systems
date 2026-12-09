@@ -1,0 +1,42 @@
+{
+  "totals": {
+    "Low": 5
+  },
+  "blocking": [],
+  "accepted": [
+    "reentrancy-events (Low) — Both sites follow checks-effects-interactions: state is final before the USDC call and the only code after it is an event emit, so a reentrant token could not re-enter into stale state. USDC on Arc is not a hook token.",
+    "timestamp (Low) — Deadlines and evidence expiry are wall-clock by design: a validator can shift them by seconds, which cannot change a settlement outcome in an agreement that runs for days. The agreement existence check the detector flags is an address comparison, not a time comparison."
+  ],
+  "reported": [
+    {
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ReactiveEventRegistry.registerAgreement(bytes32,address,address,ReactiveEventRegistry.Policy) (src/ReactiveEventRegistry.sol#157-200):"
+    },
+    {
+      "check": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "Reentrancy in ReactiveEventRegistry.withdraw() (src/ReactiveEventRegistry.sol#281-287):"
+    },
+    {
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "ReactiveEventRegistry.submitEvidence(bytes32,uint32,bytes32,uint64) (src/ReactiveEventRegistry.sol#213-229) uses timestamp for comparisons"
+    },
+    {
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "ReactiveEventRegistry.attest(ReactiveEventRegistry.Attestation,bytes) (src/ReactiveEventRegistry.sol#232-279) uses timestamp for comparisons"
+    },
+    {
+      "check": "timestamp",
+      "impact": "Low",
+      "confidence": "Medium",
+      "description": "ReactiveEventRegistry.registerAgreement(bytes32,address,address,ReactiveEventRegistry.Policy) (src/ReactiveEventRegistry.sol#157-200) uses timestamp for comparisons"
+    }
+  ]
+}

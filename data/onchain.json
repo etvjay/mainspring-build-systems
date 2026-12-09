@@ -1,0 +1,45 @@
+{
+  "read_at": "2026-12-09T10:44Z",
+  "rpc": "https://rpc.testnet.arc.io",
+  "chain_id": 5042002,
+  "registry": "0xe061688ea455d9b13801f7b52b99407d9514ad62",
+  "evidence": "read-only eth_call and eth_getCode with cast; no transaction sent",
+  "bytecode_hex_chars": 11924,
+  "immutables": {
+    "domainSeparator": "0xe7384632236095ecfe1b0a25254ece8c3ae069960faf00d7defd3d882a4f31f5",
+    "domainSeparator_matches_chain_json": true,
+    "ATTESTATION_TYPEHASH": "0xbd98049b22aa4d02df4b7ba3637fc2429ddadf184222859ef0f55f0808bfe984",
+    "ATTESTATION_TYPEHASH_matches_shared_package": true,
+    "DISPUTE_TAIL_seconds": 2592000,
+    "MAX_TERM_EPOCHS": 53,
+    "usdc": "0x3600000000000000000000000000000000000000"
+  },
+  "sandbox_agreement": {
+    "id": "0x7c29844b97daf3b63738eb9819fe42b4e8826b008e39506eba841a08d7ee6505",
+    "payer": "0x0ac6611F662A383FcD772A0Aacb8E4F64CD51399",
+    "payee": "0x0163A6CaBf8a1Cff60c1bEfBD2b23A193399b6D5",
+    "verifier": "0xD1A521f4FD67d3Fc5b1D10a8bcf405E19C9e15bD",
+    "policyHash": "0x0869d2b7112d24771418329792208f58741e1505181cec9691df30b78f49b61b",
+    "policyVersion": 1,
+    "stage_zero": {
+      "state": 4,
+      "state_label": "SETTLED (paid out)",
+      "amount_micro_usdc": 50000,
+      "evidenceHash": "0xd45850d8fd8c119dcf74139f557d845b412148e09defe595c7ce116fca536730",
+      "evidenceExpiresAt": 1801390298642
+    },
+    "next_sequence": 3
+  },
+  "walrus_read": {
+    "date": "2026-12-09T10:47Z",
+    "aggregator": "https://aggregator.walrus-testnet.walrus.space",
+    "blobId": "EO-y3cNnSzNWg2uhzjcYSE3dRD72L9WZSwDU2mJ6GBU",
+    "http_status": 200,
+    "bytes": 774,
+    "sha256": "06c9a436b6b3f57c9930b9fc4bbdd869d3147cf504da44fd67e01ed492568cd3",
+    "printable_fraction": 0.386,
+    "distinct_byte_values": 237,
+    "interpretation": "Seal ciphertext, retrievable today. This proves storage liveness, not that the bytes decrypt to a particular agreement: no session key was used."
+  },
+  "bytecode_bytes": 5961
+}

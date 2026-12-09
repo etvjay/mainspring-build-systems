@@ -1,0 +1,54 @@
+{
+  "source": "reports/jam_01M9CNSP5G8FAS9R7QA1JAMQ6V.md, one continuous UI session on registry 0xe061688ea455d9b13801f7b52b99407d9514ad62 (Arc testnet 5042002)",
+  "steps": [
+    {
+      "step": 1,
+      "action": "draft agreement",
+      "signer": null,
+      "tx": null,
+      "key": "API draft, no transaction",
+      "state": "DRAFT"
+    },
+    {
+      "step": 2,
+      "action": "approve + registerAgreement",
+      "signer": "0x0ac6611F..1399",
+      "tx": "0x3428b61b..c48b0",
+      "key": "client demo key",
+      "state": "stage 0 LOCKED"
+    },
+    {
+      "step": 3,
+      "action": "openStage",
+      "signer": "0x0163A6Ca..b6D5",
+      "tx": "0xb9e5917d..a8f5",
+      "key": "contractor demo key",
+      "state": "stage 0 OPEN"
+    },
+    {
+      "step": 4,
+      "action": "seal + submitEvidence",
+      "signer": "0x0163A6Ca..b6D5",
+      "tx": "evidence 0xf00ea84e.., expiry 1804066023",
+      "key": "contractor demo key",
+      "state": "stage 0 SUBMITTED"
+    },
+    {
+      "step": 5,
+      "action": "evaluate + attest",
+      "signer": "0xD1A521f4..15bD",
+      "tx": "0x9de86919..c781",
+      "key": "verifier demo key, signed in the browser",
+      "state": "stage 0 PAID"
+    },
+    {
+      "step": 6,
+      "action": "withdraw",
+      "signer": "0x0163A6Ca..b6D5",
+      "tx": "0x77851f75..2b96",
+      "key": "contractor demo key",
+      "state": "escrow released"
+    }
+  ],
+  "note": "No row is signed by the service key. A client-key attest reverts NotVerifier; a party token on /evaluate returns 403 role: verifier."
+}

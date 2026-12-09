@@ -1,0 +1,4 @@
+10:42AM INF Unknown SCM platform. Use --platform to include links in findings. host=git.capy.ai
+10:42AM INF 55 commits scanned.
+10:42AM INF scanned ~2567391 bytes (2.57 MB) in 244ms
+10:42AM INF no leaks found
