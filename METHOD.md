@@ -23,7 +23,9 @@ supports each, and the limit of each.
 | Every UI step was signed by its owning party | Copy with source | `data/signers.json`, console report | The session was not re-run here; hashes and live state are consistent |
 | A ciphertext blob is retrievable today | Re-run (HTTP GET) | `data/onchain.json#walrus_read` | Proves liveness, not that the bytes decrypt to a specific agreement |
 | The 33 criteria have weights 40/25/20/15 and 24 are automatable | Copy with source | `data/criteria.json` | The weights are a builder judgement, not an external standard |
-| The evaluation harness scores the build | Re-run by another thread; copied with source | `data/eval-report.md`, `data/eval-report.json` | One run on 2026-12-09 against the then-current deployment; the merged tree has no re-scored run |
+| The harness score moved from 50.6 % to 87.8 % | Five scored runs by the evaluation thread; copied with their reports | `data/eval-report.md`, `data/eval-browser-87.8.md`, `data/eval-progression.json` | The 87.8 is a recomputation over the 83.8 run with three fresh browser verdicts, not a fresh full run; the 68.3 step survives only in the owner's summary |
+| The deployed console and API are the artifacts described | Re-run (`curl`, sha256, `/health`) | `data/deployment.json` | Health and asset identity only; the hosted index was empty at the read |
+| The post-fix browser cycle landed | Re-run (`cast call`, `cast receipt`) | `data/onchain.json#acceptance_cycle` | Read-only chain check; the acceptance run itself used a locally launched API |
 
 ## Mutation procedure
 
@@ -48,8 +50,11 @@ of the reported fix (commits `3f5e1bd`, `b49dda2`/`2c6992d`, `35ca602`, `a1ba7f4
   missing check.
 - **Single environment.** Gate results come from one Linux machine; latency and gas come from one testnet
   window. Neither is a distribution.
-- **Time.** Testnet parameters, dependency advisories, and the deployed contract can change. The pin is
-  `a1ba7f4` for the defect matrix and `702f57b` for the merged re-run; on-chain reads are timestamped.
+- **Time.** Testnet parameters, dependency advisories, and the deployed contract can change. The defect matrix
+  records `a1ba7f4` (D4 live) and `10297c9` (all six pass); on-chain reads are timestamped.
+- **Deployment drift.** The served bundle is the only reliable identifier of the scored console. The hosted API
+  answered with an empty receipt index at the read, so its history claims are copied from the handoff and
+  labelled as such.
 - **Environment state.** The harness's blocked criteria (E1, P13) depend on a hosted API and a Sui wallet
   balance at run time. They are observations of that deployment, not necessarily of the code.
 

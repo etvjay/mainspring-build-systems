@@ -2,75 +2,55 @@
 
 ## Outcome
 
-**Overall 50.6%** (17 pass · 5 fail · 2 blocked · 9 needs-human). Automatic-only score, excluding the nine criteria only a person can judge: **65.8%**.
+**Overall 83.8%** (29 pass · 0 fail · 1 blocked · 3 needs-human). Automatic-only score: **93.3%**.
 
 | Group | Weight | Pass | Fail | Blocked | Needs human | Score | Weighted |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| protocol | 40 | 10 | 1 | 1 | 6 | 55.6% | 22.22 |
+| protocol | 40 | 18 | 0 | 0 | 0 | 100.0% | 40.00 |
 | security | 25 | 5 | 0 | 0 | 1 | 83.3% | 20.83 |
-| experience | 20 | 0 | 2 | 1 | 2 | 0.0% | 0.00 |
-| reproducibility | 15 | 2 | 2 | 0 | 0 | 50.0% | 7.50 |
-| **Overall** | 100 | 17 | 5 | 2 | 9 | **50.6%** | **50.56** |
+| experience | 20 | 2 | 0 | 1 | 2 | 40.0% | 8.00 |
+| reproducibility | 15 | 4 | 0 | 0 | 0 | 100.0% | 15.00 |
+| **Overall** | 100 | 29 | 0 | 1 | 3 | **83.8%** | **83.83** |
 
-The harness is `eval/` in the repo (branch `eval-harness`): a TypeScript/pnpm runner that executes every `auto` criterion against the live deployment — Arc 5042002, registry `0xe061688ea455d9b13801f7b52b99407d9514ad62`, the hosted API, the GitHub Pages console, Walrus, Seal, Docker — records `pass | fail | blocked` with the command and the output that decided it, and emits `eval/report.json` + `eval/report.md`. Full run: **185 s wall clock** (live flow 81 s, browser 67 s, clean-clone build 32 s, security gates 19 s). Every verdict in this report comes from this run; nothing is carried over from `mainspring-build.md` or the spike.
+Arithmetic as the harness emits it: `protocol 100.0% × 40 = 40.00 + security 83.3% × 25 = 20.83 + experience 40.0% × 20 = 8.00 + reproducibility 100.0% × 15 = 15.00 = 83.83 / 100`.
 
-**What was observed working, on chain, this run** — this is the evidence the gate can lean on:
-- A two-stage agreement `0x5356648f…c15a` registered by the payer, escrow +20 000 (6 dp USDC) in one tx; stage 0 approved and withdrawn by the payee, stage 1 rejected; both ExecutionReceipts decoded with matching `eventId`s.
-- 5/5 invalid attestations rejected live (replayed eventId, out-of-order sequence, expired deadline, tampered evidence hash, wrong signer); the repo's named-reason forge tests (`testRejects*`) pass.
-- Seal: threshold-3-of-4 encryption of a fresh document; an outsider Sui identity was refused with "User does not have access to one or more of the requested keys"; the sandbox ciphertext fetched from the Walrus aggregator (774 B, stable across reads) decrypted and settled a stage.
-- `ATTESTATION_TYPEHASH` and the EIP-712 domain separator read from the contract equal the source constants and the handoff.
-- `gitleaks` clean over the full history, `slither` (baseline) and `semgrep` clean, `pnpm audit --audit-level high` clean, licence gate clean, clean-clone `make verify` green.
+Six protocol criteria moved from needs-human to pass on their own transactions, through `eval/adjudications.json` — a file that can only move a `needs-human` or `blocked` verdict, must carry the reads that settled it, and can never overrule a `fail`. Every line below is re-checkable at the hash named.
 
-## Failures (every one, with its evidence)
+**What is being scored.** `main` at `10297c9` (merged into the harness branch at `30c1b31`, harness at `b6bf8a9`) against the published site serving bundle **`index-DCKPXs5d.js`**, read from the served HTML at 2026-12-09T15:29:07Z. Payer `0x0ac6611F…` held **1.35748123776588868 USDC** at 15:29:38Z. Run: 182 s.
 
-**P14 — next stage OPEN after settlement — FAIL.** After stage 0 settled (SETTLED, 4), stage 1 read back **LOCKED (1)**; it reached OPEN only when the payee called `openStage`. The criterion as written expects the registry to advance the agreement itself. The design is explicit-payee-open (ADR 0007 does not list it as a divergence), so this is a criterion/design mismatch rather than a bug — but it is not met as written, and it means an agreement can sit idle at a settled stage until the payee acts.
+## The six protocol criteria, each in one chain fact
 
-**E3 — accessibility — FAIL.** axe over the 8 routes: **1 critical** — `aria-valid-attr-value` on the dashboard — plus 1 serious (`aria-progressbar-name` on the agreement page). Everything else is clean.
+The session under test is agreement **`0x7ee1f11a5248fdfc709a03fccea717439c8e3115f622753de26673541deaa763`** ("Halcyon — bridge adapter audit"), three keys, every row signed by a party.
 
-**E4 — usable at 390 px and 1440 px — FAIL.** No overflow at 1440 px on any route. At 390 px: **agreement +6 px**, **chain state +186 px** horizontal overflow. The chain-state table is the real problem; 186 px is a broken mobile layout, not a rounding artifact.
+- **P1 two parties create and authorize — PASS.** `agreements(0x7ee1f11a…)` returns payer `0x0ac6611F…`, payee `0x0163A6Ca…`, verifier `0xD1A521f4…`, `active: true`; the registration, the open/submit steps and the attestation are signed by exactly those keys, each `status 0x1`.
+- **P5 client funds escrow — PASS.** Inside register tx `0x6c053cf1…`, USDC Transfer from the client to the registry for **100 000 units (0.1 USDC)** = the sum of the two 50 000 stage amounts.
+- **P6 contractor submits evidence — PASS.** submitEvidence tx `0x1249a3b4…` from the payee carries `evidenceHash 0xf00ea84e…` and `expiry 1804066023`; the blob behind it fetches from the aggregator at **HTTP 200, 680 bytes**, equal to the record's `ciphertextBytes`; expiry sits 86 400 s above the on-chain floor (`agreementEnd 1801387623 + DISPUTE_TAIL 2592000`).
+- **P8 authorized verification — PASS.** attest tx `0x9de86919…` signed by the verifier `0xD1A521f4…` (distinct from payer and payee), action `1` approve, sequence 2; the contract reverts any signature that does not recover to the agreement's verifier (`ReactiveEventRegistry.sol:265`), and the runner's live negative test saw a wrong-signer attestation revert.
+- **P11 correct payment — PASS.** withdraw tx `0x77851f75…` moved **USDC 50 000** from the registry to the payee, exactly `stages(0x7ee1f11a…,0).amount`; `pendingWithdrawals(payee)` reads 0 afterwards.
+- **P15 full cycle repeats — PASS.** agreement `0x864fa2a3…` (created 12:03Z, after the measured cycle) and the published demo `0x7c29844b…` both read `stages(…,0).state = 4 (PAID)` with the same three roles; the API lists 24 agreements in status COMPLETE with stages SETTLED.
 
-**R3 — migrations from an empty database — FAIL.** `make db-up` works, but `make migrate` runs `pnpm --filter @milestone/backend migrate`; the package was renamed `@mainspring/backend`, so pnpm prints **"No projects matched the filters in /workspace/mainspring"** and exits 0. The four tables exist only because `docker-entrypoint-initdb.d` applies `001_init.sql` on first boot — the migration path itself has been broken since the rename, and it fails silently because the wrapper target eats the exit code.
+**One correction to the session table.** The register tx given as row 2, `0x3428b61b…c48b0`, registers a *different* agreement (`0x87698177…`) whose stage 0 still reads LOCKED (1). Rows 3–6 act on `0x7ee1f11a…`, registered by `0x6c053cf1…`. Each row verifies on its own; the table's continuity between rows 2 and 3 does not. That is recorded inside P1's evidence rather than smoothed over.
 
-**R4 — one source of truth for deployment params — FAIL.** The registry address is hardcoded in three places outside `packages/shared/src/chain.ts`:
-`backend/scripts/eip712-example.ts:15`, `backend/test/deployed.test.ts:20`, `backend/test/eip712.test.ts:19`. Two are tests deliberately pinning the deployed address; that is defensible, but a redeploy still means four edits and the criterion asks for one source.
+## R1 now proves the artefact, not just the tree
 
-## Blocked (could not be observed — counted as not passed)
+The clean clone builds and passes `make verify`, and then rebuilds the console with the deploy environment (`VITE_BASE=/mainspring/`, `VITE_API_MODE=http`, `VITE_ARC_REGISTRY_ADDRESS=0xe061688e…ad62`, `VITE_SIMULATE_TX=false`) and compares hashes: **the rebuilt asset `index-DCKPXs5d.js` equals the served bundle**. The earlier caveat — that R1 only proved the tree built — is closed, and the comparison is now part of the run rather than a claim in a report.
 
-**E1 — three judge-facing flows — BLOCKED, and this is the finding that matters most for funding.** Driving the live console in Chromium:
-- **book**: "Load example", fill the contractor/verifier addresses, press "Create draft" → the console itself says *"This build has no party token, so it cannot send writes. Add partyToken to public/runtime-config.json."* The published `runtime-config.json` ships only `demoToken` + `demoAgreementId`, so **no judge can create an agreement from the public site**.
-- **stage**: the only public agreement is the sandbox, now SETTLED from the harness run; its stage page offers no evidence entry point.
-- **verify**: the surface appears but needs a browser wallet to sign; the harness cannot provide one.
+## The one blocked criterion
 
-Related, observed directly against the API rather than the console: `POST /api/agreements/draft` returns **500** — *"Unable to perform gas selection due to insufficient SUI balance … to satisfy required budget 80000000"*. The service's Sui writer wallet is empty, so the hosted demo cannot create a Seal policy object even with a party token.
+**E1 — full cycle at demo scale, in the browser — BLOCKED at verify.** Book passes (draft navigates to `/app/agreements/0x…`; the 6500/9000 template is refused by policy at the 5 USDC cap, 0.5/0.5 returns 200), the stage page and its evidence route render and are reachable, and verify is reached with its signing control — but signing needs a browser wallet the harness does not hold. By design, not a defect.
 
-**P13 — receipt written back to Walrus — BLOCKED.** The API indexed 19 receipts during the run, but holding the SSE stream open across both attestations produced **no `receipt-written` event within 60 s**, and no endpoint exposes writeback state. Most likely the same empty Sui wallet: the writeback path is the only other Sui-paying call in the service. It cannot be called a pass.
+## What is left for a person, and what they would do
 
-## Needs human (9)
+- **S6 — the privacy claim is honest about public EVM data.** Read the privacy copy on the site and compare it to what actually reaches Arc: amounts and evidence commitments are public, the evidence body is Sealed. Judge whether the wording overstates.
+- **E2 — every simulated surface is labelled.** Open the console with no wallet attached and confirm each surface that shows sample or simulated values says so, rather than presenting them as live.
+- **E5 — evidence risk is visible (blobId, expiry, countdown).** Open a stage with evidence and confirm the blobId, the expiry date and a countdown are all on screen, and that they match `stages()` on chain.
 
-P1, P5, P6, P8, P11, P15, S6, E2, E5 — each is in `eval/report.md` as a two-minute question with the screen to look at and what YES looks like. Six of the nine already carry the runner's observation (e.g. escrow delta, pending credit vs stage amount, second stage terminal state), so the confirmation is a glance, not an investigation.
+## The rest of the run, unchanged and green
 
-## The three things to fix first
+P13 passes (`receipt-written` for eventId `0xefe3d57b…` on SSE after 11.7 s, blob `RJD-ZwVk…` fetched 200 with matching content); P14 passes under ADR 0009 (LOCKED → payee `openStage` → OPEN); P16 rejects replayed, out-of-order, expired, tampered and wrong-signer attestations live; Seal returns a ciphertext and refuses an outsider identity; S1–S5 clean (`gitleaks`, `forge` lint baseline, `slither` with documented Low/Informational findings, `semgrep`, `pnpm audit`, licence gate); R2–R4 green; E3 axe 9 routes, 0 critical, 0 serious; E4 no overflow across 18 route/viewport pairs.
 
-1. **Experience is 0 of 20 points and both failures are mechanical.** Fix the dashboard's `aria-valid-attr-value` (one node) and stop the chain-state table from overflowing 186 px at 390 px. That is worth 8 points directly and the whole group is the cheapest 20 on the board.
-2. **Ship a party token in the console's runtime config and fund the service's Sui wallet.** Without the token nobody can book from the public site; without SUI the draft endpoint 500s and the Walrus receipt writeback never happens. Together they unblock E1 (4 pts), P13 (3.3 pts) and the judge's first 90 seconds.
-3. **Fix `infra/Makefile`'s migrate filter** (`@milestone/backend` → `@mainspring/backend`) and make it fail when pnpm matches nothing. One line, 3.75 points, and it is the difference between "a stranger can run it" being true and being pleasant fiction.
+## Notes for whoever repeats this
 
-## PR
-
-Branch `eval-harness` in github.com/etvjay/mainspring, one commit `c4dda95`, **not pushed**. Bundle: `handoffs/eval-harness.bundle` (671 KB).
-
-## Needs
-
-1. Push the bundle to the repository so the harness ships with the code: `git clone handoffs/eval-harness.bundle mainspring && git push origin eval-harness`.
-2. A decision on P14: either accept the explicit payee open as the protocol's semantics and change the criterion, or make the registry open the next stage on settlement.
-3. A second sandbox agreement (stage OPEN, worth ~0.05 USDC) before the next full run — the current one is settled, so the product-path checks fall back to read-only evidence.
-
-## Cost
-
-- Wall clock: one thread; the harness itself runs in **185 s** end to end (and under an hour even with a cold pnpm store and no browser cache).
-- Arc testnet: 0.02 USDC escrow per run plus gas across five runs (~0.12 USDC total), from the disposable demo actors.
-- No production code was modified. The only repo addition is `eval/`.
-
-## Lesson
-
-A green gate is not the same as a usable product. Every hard criterion passed — attestation validation, negative suite, security gates, clean-clone build — while the first thing a judge clicks (Create draft) is dead for want of a token, and the mobile layout breaks by 186 px. The harness put those two next to the pass list, which is exactly why the score is 50.6% and not 90%.
+- Re-run: `cd eval && pnpm install && pnpm eval`, with `EVAL_KEYS` and the drive handoffs. `EVAL_ADJUDICATIONS` overrides the adjudication file; without one, needs-human criteria stay needs-human.
+- Offline copy of the harness: `handoffs/eval-harness.bundle` (789 KB, branch `eval-harness` at `b6bf8a9`).
+- A host outage is not a product failure: `/health` 503/502 means the preview proxy lost the sandbox; criteria touched in that window are void and must be re-run.

@@ -14,13 +14,19 @@ and measured durations, each traceable to a file in [`data/`](data/). **Replay e
 reintroduces each of the six defects found in one day and shows whether the harness notices:
 [`02-evaluation-system/defects/`](02-evaluation-system/defects/).
 
-The result is mixed, and the mix is the point. The 33-criterion harness scored the live build at **50.6 %**
-(65.8 % on the criteria a machine can judge): the protocol and security core passed, the first surface a judge
-touches scored zero. Six of six defect probes are effective under mutation — but one of the six fixes was
-**not in the shipped tree** for two heads: the double-hashed agreement id was still there at `a1ba7f4` and
-`a8d821d`. It was repaired in the merged head `702f57b`, and only then did the probe pass. CI was green
-throughout. Sections [02](02-evaluation-system/README.md) and [05](05-findings/README.md) treat that sequence
-as the central finding, not a footnote.
+The result is mixed, and the mix is the point. The same 33-criterion harness, run against successive builds,
+moved **50.6 % → 68.3 % → 70.5 % → 83.8 % → 87.8 %**, and every step was a defect it found: routes nobody
+clicked, a receipt writeback no endpoint exposed, a unit written in milliseconds where the contract reads
+seconds, a countdown mixing two clocks, a wallet path that build-time keys had short-circuited on every green
+run. The latest scored result is **87.8 %** (30 pass · 2 fail · 1 needs-human), not green: both remaining
+failures were fixed afterwards, but no full harness run has been scored on the deployed stack since, so there
+is no post-fix overall number.
+
+The six-defect replay suite is separate from the rubric and mutates each recovery: six of six probes fail when
+their defect is reintroduced. One of those fixes was **not in the shipped tree** for two heads — the
+double-hashed agreement id was still there at `a1ba7f4` and `a8d821d`, repaired at `702f57b` — while CI stayed
+green throughout. Sections [02](02-evaluation-system/README.md) and [05](05-findings/README.md) treat the
+progression and that sequence as the argument, not a footnote.
 
 ## Terms
 
@@ -38,7 +44,7 @@ as the central finding, not a footnote.
 | System | Artefact | What it is for | What it produced | Evidence |
 | --- | --- | --- | --- | --- |
 | **Decision** | [`decisions/ledger.md`](data/ledger.md) + [guardrails](01-decision-system/README.md) | Record consequential choices with the evidence, reversal cost, and the guard that keeps the decision true | 6 ledger entries, 10 guardrails, each guard citeable by number | [01](01-decision-system/README.md) |
-| **Evaluation** | 33 weighted criteria + replay suite | Score the build against a fixed rubric, and prove the score can fail | 24 automated / 9 manual criteria; 6/6 replay probes proven; 1 live regression found | [02](02-evaluation-system/README.md), [`data/defect-matrix.json`](data/defect-matrix.json) |
+| **Evaluation** | 33 weighted criteria + replay suite | Score the build against a fixed rubric, and prove the score can fail | Five scored runs 50.6 → 87.8 %; 6/6 replay probes proven; two product defects found by the browser driver | [02](02-evaluation-system/README.md), [`data/eval-progression.json`](data/eval-progression.json) |
 | **Build analysis** | `make audit` + CI | Reject code that is unsafe, secret-bearing, licence-contaminated, or under-covered | 7 gates; 6 findings resolved or baselined; one class of defect it cannot see | [03](03-build-analysis/README.md), [`data/gates.json`](data/gates.json) |
 
 ## The six defects, and whether the harness catches them
@@ -51,8 +57,8 @@ Found in one day of wiring the console to the live registry. Full table with sym
 | D1 | Sample data rendered as live on a public URL | mode resolver defaults to live; mock opt-in; banner; aggregation tests | test + runtime check | catches |
 | D2 | Success reported over a reverted transaction | `receipt.status === "success"` or throw | runtime check + test | catches |
 | D3 | Flat 250k gas cap under a 262,146-gas call | gas estimated per call and padded; floors | runtime check + test | catches |
-| D4 | Already-bytes32 id hashed again → every post-registration call hits a missing agreement | `agreementIdBytes` passes bytes32 through (merged `702f57b`); absent at `a1ba7f4` and `a8d821d` | runtime + test | catches — failed on two shipped heads, passes on the merged one |
-| D5 | Evidence expiry below the on-chain floor | reject `expiry < agreementEnd + dispute tail`; draft term covers it | runtime check + test | catches |
+| D4 | Already-bytes32 id hashed again → every post-registration call hits a missing agreement | `agreementIdBytes` passes bytes32 through (fixed at `702f57b`, present on `main@10297c9`); absent at `a1ba7f4` and `a8d821d` | runtime + test | catches — failed on two shipped heads, passes on the merged one |
+| D5 | Evidence expiry below the on-chain floor | reject `expiry < agreementEnd + dispute tail`; draft term covers it | runtime check + test | catches the arithmetic; missed the unit (found later as E5) |
 | D6 | Valid signature over a zero policy hash presents as `BadSignature` | refuse to sign a zero hash; read policy at signing time | runtime check + document | catches |
 
 The matrix, including the mutation that proves each probe can fail, is generated by
@@ -76,7 +82,9 @@ pass.
 | Arc first log after subscribe | 195 ms | spike §5 |
 | Retention ceiling | 53 epochs = 742 mainnet days | spike §9, ADR 0003 |
 | Tests | 38 forge; 10 shared, 33 backend + 4 skipped, 18 console at the pinned commit (20 at bundle head `a8d821d`) | [`data/gates.json`](data/gates.json) |
-| Evaluation harness score | **50.6 %** overall; 17 pass / 5 fail / 2 blocked / 9 need human; 65.8 % on automatic criteria | [`data/eval-report.md`](data/eval-report.md) |
+| Evaluation harness score | **87.8 %** (30 pass · 2 fail · 1 needs human), last scored run; earlier full run 83.8 %; no post-fix re-score | [`data/eval-browser-87.8.md`](data/eval-browser-87.8.md), [`data/eval-progression.json`](data/eval-progression.json) |
+| Served console | `index-BAPbb2Fb.js`, sha256 `08aa3322…a089`, built from `fix/console-wallet@a856f9a` | [`data/deployment.json`](data/deployment.json) |
+| Hosted API | `https://mainspring.64-177-224-185.sslip.io` — `/health` ok, chain 5042002, registry match | [`data/deployment.json`](data/deployment.json) |
 
 ## Index
 
@@ -85,12 +93,13 @@ pass.
 - [`03-build-analysis/`](03-build-analysis/README.md) — `make audit`, the scanners, the findings they produced, and what they cannot see.
 - [`04-evidence/`](04-evidence/README.md) — the signer-per-step table, on-chain states, measured numbers, clean-clone gates.
 - [`05-findings/`](05-findings/README.md) — what generalises, what does not, and what failed.
+- [`06-deployment/`](06-deployment/README.md) — what is deployed, how it was verified, and the two operational rules a fresh operator needs.
 - [`METHOD.md`](METHOD.md) — how each claim was produced, and its limits.
 
 ## Reproduce
 
 ```bash
-git clone https://github.com/etvjay/mainspring && cd mainspring && git checkout a1ba7f4
+git clone https://github.com/etvjay/mainspring && cd mainspring && git checkout 10297c9
 pnpm install --frozen-lockfile
 (make verify && make audit)          # the product's own gates
 

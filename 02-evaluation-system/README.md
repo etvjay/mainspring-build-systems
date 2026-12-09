@@ -29,52 +29,86 @@ The 9 manual criteria are the ones that need a judgement or a live party: two-pa
 funding (P5), evidence submission (P6), verification (P8), payment delta (P11), the second full cycle (P15),
 honesty about public EVM data (S6), simulated-surface labelling (E2), and visible evidence risk (E5).
 
-## The harness run
+## The harness, and what five runs moved
 
-The harness ships as `eval/` on branch `eval-harness` of `etvjay/mainspring` (commit `c4dda95`). It executes
-every automated criterion against the live deployment — Arc 5042002, registry `0xe061688e…ad62`, the hosted
-API and console, Walrus, Seal, Docker — records `pass | fail | blocked` with the command and output that
-decided it, and emits a report. The full run took 185 s.
+The harness ships as `eval/` on branch `eval-harness` of `etvjay/mainspring`. It executes every automated
+criterion against the deployed system — Arc 5042002, registry `0xe061688e…ad62`, the API, the published
+console, Walrus, Seal, Docker — and records `pass | fail | blocked` with the command and output that decided
+it. `eval/adjudications.json` can move a `needs-human` or `blocked` verdict only, must carry the reads that
+settled it, and can never overrule a `fail`.
 
-Score, verbatim from [`data/eval-report.md`](../data/eval-report.md):
+**The current scored result is 87.8 %** (30 pass · 2 fail · 0 blocked · 1 needs-human). Source:
+[`data/eval-browser-87.8.md`](../data/eval-browser-87.8.md).
 
 | Group | Weight | Pass | Fail | Blocked | Needs human | Score | Weighted |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Protocol | 40 | 10 | 1 | 1 | 6 | 55.6 % | 22.22 |
+| Protocol | 40 | 18 | 0 | 0 | 0 | 100.0 % | 40.00 |
 | Security | 25 | 5 | 0 | 0 | 1 | 83.3 % | 20.83 |
-| Experience | 20 | 0 | 2 | 1 | 2 | 0.0 % | 0.00 |
-| Reproducibility | 15 | 2 | 2 | 0 | 0 | 50.0 % | 7.50 |
-| **Overall** | **100** | **17** | **5** | **2** | **9** | **50.6 %** | **50.56** |
+| Experience | 20 | 3 | 2 | 0 | 0 | 60.0 % | 12.00 |
+| Reproducibility | 15 | 4 | 0 | 0 | 0 | 100.0 % | 15.00 |
+| **Overall** | **100** | **30** | **2** | **0** | **1** | **87.8 %** | **87.83** |
 
-Automatic-only score, excluding the nine criteria that need a person: **65.8 %**.
+The two failures are E1 (the injected wallet path could not send) and E5 (the expiry countdown used the wrong
+clock and the stored expiry was in milliseconds). The one needs-human is S6, the honesty of the privacy copy
+about public EVM data. Neither failure is a protocol failure; both were real product defects, and both were
+fixed after this score was recorded (below).
 
-This is the number the rest of the document has to live with. The protocol core passed its hard checks —
-two-stage settlement with decoded receipts, 5/5 invalid attestations rejected live, Seal outsider refusal,
-Walrus ciphertext decrypt and settle, typehash and domain equality, clean security gates. The first surface a
-judge touches scored zero:
+**This number is a recomputation, not a fresh full run.** The last complete `pnpm eval` was 83.8 %
+([`data/eval-report.md`](../data/eval-report.md), harness `b6bf8a9`, `main@10297c9`, serving
+`index-DCKPXs5d.js`). The 87.8 replaces three browser verdicts — E1, E2, E5 — in that run's rows using the
+harness's own `score()`. The 28 other rows are unchanged from 83.8. The report says so, and this document
+keeps that distinction rather than presenting 87.8 as a clean end-to-end run.
 
-- **E1 blocked.** The published console shipped only a demo token, so "Create draft" told the visitor the
-  build has no party token. The hosted API's draft endpoint also returned 500 — the service's Sui writer
-  wallet was empty.
-- **E3 failed.** axe found one critical (`aria-valid-attr-value`, dashboard) and one serious
-  (`aria-progressbar-name`, agreement).
-- **E4 failed.** At 390 px the chain-state table overflowed by 186 px; the agreement page by 6 px.
-- **R3 failed.** `make migrate` filtered on `@milestone/backend`, a package renamed to `@mainspring/backend`;
-  pnpm matched nothing and exited 0. Tables existed only because the container's init script created them.
-- **P14 failed as written.** After stage 0 settled, stage 1 stayed LOCKED until the payee called `openStage`.
-  The design is explicit-payee-open; ADR 0009 records the criterion as the defect, not the contract. It is
-  still a criterion the build does not meet, so it counts as a failure here.
+### The progression, and why each step is evidence
 
-Two of the five failures and one blocker were addressed in the merged tree after the harness run: the migrate
-filter, the registry address source of truth, and a public draft token (`34cb7c4`). **No re-scored run exists
-yet**, so this table is the only measured score and is reported as of its run, not as of the final tree.
+Every increase follows a defect the harness found, not a loosening of the rubric.
 
-### What the score demonstrates about the rubric
+| Score | Tree / harness | What changed, and what it proved |
+| ---: | --- | --- |
+| 50.6 % | `a1ba7f4`, first harness | Baseline. Protocol core passed; the public console shipped no party token, the draft endpoint 500'd on an empty Sui wallet, the chain-state table overflowed 186 px at 390 px, and `make migrate` matched no package |
+| 68.3 % | before `10297c9` | Dead stage routes: every link a person would click rendered "Stage not found". The harness clicked them; the build had not |
+| 70.5 % | `main@10297c9` | Stage routes reachable, receipt writeback observable on SSE, R1 proved the served bundle was a rebuild of the tree. E1 now blocked only at the wallet step |
+| 83.8 % | `10297c9`, harness `b6bf8a9` | Six protocol criteria adjudicated from on-chain hashes; P13 writeback pass; axe and mobile overflow fixed |
+| 87.8 % | `10297c9`, harness `a1f05ad` | The browser driver settled all three experience criteria: E2 pass, **E1 fail** (build-time demo keys had short-circuited the wallet branch on every previous green run), **E5 fail** (milliseconds written where the contract reads seconds; countdown mixed storage and clock epochs) |
 
-The rubric separated capability from presentation and the build split exactly along that line: 83 % security,
-56 % protocol, 0 % experience. A single aggregate number would have hidden the useful signal. The harness also
-showed that its own criteria can be wrong — P14 is a design decision expressed as a test, and the honest
-response was an ADR, not a contrivance to make the test pass.
+The 68.3 entry is weaker evidence than the others: it is named in the owner's summary
+([`handoffs/capy-post.md`]) but no separate run report survives on the drive. It is marked as such in
+[`data/eval-progression.json`](../data/eval-progression.json).
+
+The two failures at 87.8 are the most useful in the document because of *how* they were found:
+
+- **E1.** `getConnectorClient` returns a viem base client, so `wallet.sendTransaction` did not exist. Every
+  earlier green demo took the `VITE_DEMO_*` local-key branch first and never touched the wallet path. The
+  published build held no keys, which is why it failed; the fix (`frontend/src/lib/chain/wallet.ts`) builds a
+  real wallet client, switches the chain, and maps rejection and wrong-network errors. A regression test feeds
+  a base-client-shaped connector and fails if the bug returns.
+- **E5.** The backend wrote `Date.now() + epochs × 86,400 × 1000` into a `uint64` the contract validates as
+  unix seconds against `block.timestamp`, so the retention floor could never fail — a 1000× value passes every
+  bound. The stage page separately subtracted a Walrus storage epoch from the Sui clock epoch, rendering a live
+  blob as "0 left". The fix writes seconds behind `assertUnixSeconds`, makes the registry's
+  `evidenceExpiresAt` the single clock, and tolerates legacy millisecond rows on read via `toUnixSeconds`.
+
+### After 87.8: the acceptance run
+
+Both defects are fixed on `fix/console-wallet@a856f9a`, deployed as
+`index-BAPbb2Fb.js` (sha256 `08aa3322…`). An acceptance run with an injected wallet and **no** `VITE_DEMO_*`
+keys completed the full cycle on agreement `0x6e0f1cc2…` — six transactions, stage 0 SETTLED, evidence expiry
+`1800729483` (seconds), `pendingWithdrawals` 0. E1 and E5 pass on that run.
+
+Two limits are kept visible. The acceptance run drove **a locally launched API from the same commit**, not the
+published API; that distinction is stated in the run report and repeated here. And no full harness run has been
+scored on the deployed stack since, so **there is no post-fix overall score**. Reading E1 and E5 into the 87.8
+table would give 95.8 %, and this repository does not print that number because no run measured it.
+
+### What the progression demonstrates
+
+The rubric is not a thermometer. Each step localised a defect the previous green had hidden: routes nobody
+clicked, a writeback nobody could see, a unit nobody compared, a countdown nobody checked against the chain, a
+wallet path no demo key had ever exercised. The aggregate is the least interesting column; the column that
+matters is what moved between rows.
+
+The harness also showed that its own criteria can be wrong — P14 is a design decision expressed as a test, and
+the honest response was an ADR (0009), not a contrivance to make the test pass.
 
 ## The replay suite: a mutation control
 
@@ -126,7 +160,7 @@ The repair landed after this repository's first pass. On the merged head `702f57
 | --- | --- | --- | --- | --- |
 | `a1ba7f4` (as documented) | **fail** | repair passes | 5 pass / 1 fail | 6 fail as intended |
 | `a8d821d` (bundle before the repair) | **fail** | — | not re-run | — |
-| `702f57b` (merged) | pass | fail | **6 pass / 0 fail** | 6 fail as intended |
+| `10297c9` (current `main`, first fixed at `702f57b`) | pass | fail | **6 pass / 0 fail** | 6 fail as intended |
 
 Verbatim: [`data/defect-matrix.json`](../data/defect-matrix.json) and
 [`data/defect-matrix-merged.json`](../data/defect-matrix-merged.json); baseline logs in `data/raw/`. The fix is
@@ -136,6 +170,10 @@ gates changed colour across that window.
 
 ### What the harness misses
 
+- **A probe can encode the wrong property.** D5 asserts that the expiry arithmetic uses
+  `agreementEnd + dispute tail`; it says nothing about the *unit*. The service wrote milliseconds into that
+  field and the probe passed, because 1801390298642 is comfortably above any seconds-based floor. The harness
+  caught it later as E5. Six green probes did not mean six true properties.
 - **Defects with no written probe.** The suite catches a defect only if someone encodes it. Its 6/6 rate is
   measured on defects that were already known, so it measures *guard testability*, not discovery power. A
   genuinely novel failure — say, a wrong-but-plausible policy evaluation rule — has no probe and no expected

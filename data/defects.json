@@ -82,7 +82,8 @@
         "backend/src/index.ts:318-321",
         "frontend/src/lib/api/http.ts:253-259",
         "commit 35ca602"
-      ]
+      ],
+      "later_finding": "The guard compared the value to the floor but not its unit. The service wrote milliseconds until a856f9a, so the floor was unenforceable while this probe and every bound check passed; the harness found it as E5."
     },
     {
       "id": "D6",

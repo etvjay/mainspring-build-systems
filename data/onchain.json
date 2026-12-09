@@ -1,5 +1,5 @@
 {
-  "read_at": "2026-12-09T10:44Z",
+  "read_at": "2026-12-09T19:05Z",
   "rpc": "https://rpc.testnet.arc.io",
   "chain_id": 5042002,
   "registry": "0xe061688ea455d9b13801f7b52b99407d9514ad62",
@@ -41,5 +41,20 @@
     "distinct_byte_values": 237,
     "interpretation": "Seal ciphertext, retrievable today. This proves storage liveness, not that the bytes decrypt to a particular agreement: no session key was used."
   },
-  "bytecode_bytes": 5961
+  "bytecode_bytes": 5961,
+  "acceptance_cycle": {
+    "agreement": "0x6e0f1cc2b46b57481e45b7e59dea73ef96588f3f2bf4755cea2116c1b4f37d76",
+    "stage_0_state": 4,
+    "evidenceHash": "0x1a93b199bedf3b00b47019e52ee2b7a08e8fbebdb433c72c2a59a6410ad683d5",
+    "evidenceExpiresAt": 1800729483,
+    "transactions": {
+      "approve": "0x2b1f185cc1b05b0404198c886fbfa7a02ed5deace8297de89b440fea2cb05ba8",
+      "register": "0x9f8cf1dd367ba87965829a70255cb0c175fdf02f7a82471c1a5566b283d30106",
+      "open": "0x7885ad681f02a007f27fbfb3a5dcbe87adfe88456a8194cec60e1bcc43217cc5",
+      "submit": "0x305ae11f1f2515cc28281c2a211cee83ccfd509e84c53ccd13e7a8858995f467",
+      "attest": "0x16d7a3df576c0da2e08b06a5321950a783e77d6eb2973efa77bcc6b168650fc3",
+      "withdraw": "0x1712dca9f9fe2bda74f74820a086341098019dd741061b3ef9cd8ac317f05f06"
+    },
+    "verified_live": "stage 0 reads state 4 (SETTLED) with amount 100000 and the same evidenceHash/expiry; register, attest and withdraw receipts all status true"
+  }
 }

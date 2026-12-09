@@ -1,0 +1,60 @@
+{
+  "note": "Scores as documented at each run. The harness changed between runs (more criteria automated, adjudications added), so the progression measures the build and the harness together; that is stated in the prose.",
+  "runs": [
+    {
+      "score_pct": 50.6,
+      "date": "2026-12-09",
+      "tree": "mainspring@a1ba7f4",
+      "counts": { "pass": 17, "fail": 5, "blocked": 2, "needs_human": 9 },
+      "source": "data/eval-report.md (first edition, retained in git history at tag/commit e84004b)",
+      "what_moved_it": "baseline: core protocol works; public console shipped no party token, draft 500 on empty Sui wallet, mobile overflow, migrate filter broken"
+    },
+    {
+      "score_pct": 68.3,
+      "date": "2026-12-09",
+      "tree": "pre-10297c9",
+      "source": "handoffs/capy-post.md names the step; no separate run report survives in the drive",
+      "what_moved_it": "stage routes and the dead surface between them (reported in the owner's summary)"
+    },
+    {
+      "score_pct": 70.5,
+      "date": "2026-12-09T15:20Z",
+      "tree": "mainspring@10297c9",
+      "counts": { "pass": 23, "fail": 0, "blocked": 1, "needs_human": 9 },
+      "source": "NOTES.md 15:20 entry",
+      "what_moved_it": "stage routes reachable and receipt writeback observable on SSE; R1 rebuild matches the served bundle; E1 blocked only at the wallet step"
+    },
+    {
+      "score_pct": 83.8,
+      "date": "2026-12-09T16:09Z",
+      "tree": "mainspring@10297c9, harness b6bf8a9",
+      "counts": { "pass": 29, "fail": 0, "blocked": 1, "needs_human": 3 },
+      "source": "data/eval-report.md",
+      "what_moved_it": "six protocol criteria adjudicated from on-chain hashes; P13 writeback pass; E3/E4 pass"
+    },
+    {
+      "score_pct": 87.8,
+      "date": "2026-12-09T17:40Z",
+      "tree": "mainspring@10297c9, harness a1f05ad",
+      "counts": { "pass": 30, "fail": 2, "blocked": 0, "needs_human": 1 },
+      "source": "data/eval-browser-87.8.md",
+      "what_moved_it": "browser driver settles all three experience criteria: E2 pass, E1 fail (injected wallet could not send), E5 fail (countdown mixed clocks; expiry written in ms)"
+    },
+    {
+      "score_pct": null,
+      "date": "2026-12-09T18:45Z",
+      "tree": "fix/console-wallet@a856f9a, deployed site index-BAPbb2Fb.js",
+      "counts": { "pass": null, "fail": null, "blocked": null, "needs_human": 1 },
+      "source": "reports/jam_01M9DXXB25H937S2TEV6S24RS7.md",
+      "what_moved_it": "E1 and E5 pass in an acceptance run with an injected wallet and no VITE_DEMO keys; no full harness run has been scored on the deployed stack, so no overall number is claimed"
+    }
+  ],
+  "defects_found_between_runs": [
+    { "defect": "stage routes rendered 'Stage not found' for links a person would click", "guard": "route tests; 614294f, 7f7eaa6", "evidence": "score 68.3 -> 70.5" },
+    { "defect": "receipt writeback existed but no endpoint exposed it", "guard": "GET /api/receipts returns written vs count; 10297c9", "evidence": "P13 pass at 83.8" },
+    { "defect": "evidence expiry written in milliseconds into a unix-seconds field", "guard": "assertUnixSeconds at the write boundary; evidence-expiry.test.ts; a856f9a", "evidence": "stages(0x7c29...) held 1801390298642 before the fix" },
+    { "defect": "countdown mixed Walrus storage epochs with the Sui clock epoch", "guard": "one clock: registry evidenceExpiresAt; retention tests; a856f9a", "evidence": "E5 fail at 87.8 -> pass in acceptance" },
+    { "defect": "injected-wallet path could never send because build-time keys short-circuited it", "guard": "wallet.ts real wallet client + wallet.test.ts; a856f9a", "evidence": "E1 fail at 87.8 -> pass in acceptance" },
+    { "defect": "subscriber lost events older than the RPC's block-range cap", "guard": "bounded Arc backfill windows; 7f8292a, 1b5f029", "evidence": "commit messages; post-10297c9" }
+  ]
+}

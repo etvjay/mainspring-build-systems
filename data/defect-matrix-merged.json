@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T11:04:23.308Z",
-  "tree": "mainspring@702f57b",
+  "generatedAt": "2026-12-09T19:03:45.628Z",
+  "tree": "mainspring@10297c9",
   "suite": "02-evaluation-system/defects (vitest, six replay scenarios)",
   "baselineExitCode": 0,
   "baseline": {

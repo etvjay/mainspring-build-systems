@@ -10,19 +10,29 @@ one decision never written down is the one still broken.
 **2. Rubrics and probes answer different questions, and you need both.** The 33-criterion rubric asks whether
 the build does what it claims. The replay suite asks whether the checks would notice if it stopped. A build can
 score well on the first and fail the second — this one does, at D4. And a build can pass the hard protocol
-checks while scoring zero on the interface a judge touches, which is what the harness measured: 83 % security,
-56 % protocol, **0 % experience**.
+checks while scoring zero on the interface a judge touches: the first scored run measured 83 % security,
+56 % protocol, **0 % experience**. Nothing about that split was visible in the aggregate 50.6 %.
 
 **3. Mutation is the cheap part.** Reintroducing each known defect in a scratch copy and requiring the probe to
 fail took one runner script and 14 seconds of compute. Without it, 6/6 "covered" would be an assertion about
 test count; with it, each claim has a counterfactual.
 
-**4. Static analysis cannot see meaning.** All seven audit gates are green on a tree that double-hashes every
+**4. Static analysis cannot see meaning.** All seven audit gates were green on `a1ba7f4` and `a8d821d`, trees that double-hash every
 post-registration agreement id. Every one of the six defects is invisible to slither, semgrep, gitleaks,
 dependency audit, licence scan, pin check, and coverage. The gate is necessary for the classes it names and
 irrelevant to the classes that actually broke the demo.
 
-**5. Label simulation, and make the default safe.** The worst defect was not a logic error but a default: an
+**5. A capability short-circuited by test keys is not tested.** Three green cycles ran through
+`VITE_DEMO_*` local keys before the console ever asked a wallet to send a transaction. The wallet path was dead
+the whole time (`sendTransaction is not a function`). Any capability the product claims for a user must be
+exercised in a build that holds none of the builder's shortcuts.
+
+**6. A unit error can pass every validation.** Milliseconds in a `uint64` the contract reads as seconds passed
+the retention floor because the floor compares against `block.timestamp`; 1000× the clock satisfies any lower
+bound. What catches this class is a boundary assertion (`assertUnixSeconds`) and a test that pins the unit, not
+more end-to-end checks of the happy path.
+
+**7. Label simulation, and make the default safe.** The worst defect was not a logic error but a default: an
 unset environment variable meant "show invented money". The durable fix was inverting the default and adding an
 error path for missing configuration — not a banner alone. A warning can be missed; a wrong default is rendered.
 
@@ -46,14 +56,19 @@ error path for missing configuration — not a banner alone. A warning can be mi
 2. **Seven green gates certified the tree anyway.** This is the strongest evidence that the gate stack measures
    the wrong thing for semantic regressions. It does not mean the gates are useless; it means their green is
    routinely over-read.
-3. **The build scored 50.6 %, and the first flow a judge touches is blocked.** The harness measured that
-   honestly: the published console shipped no party token, the hosted draft endpoint 500s on an empty Sui
-   wallet, the mobile chain-state table overflows by 186 px, and axe reports one critical accessibility
-   violation. The protocol core passed its hard checks; the product did not. A pitch that starts from "the
-   protocol works" would be true and misleading.
-4. **The decision ledger has no outcome or review field.** A decision whose evidence expires is not flagged,
+3. **The build is not green at the last scored run.** 87.8 % leaves S6 (privacy wording) for a person and two
+   failures, E1 and E5, that the next commit fixed. The protocol core was at 100 % while the console could not
+   complete its own cycle from an injected wallet — a pitch that starts from "the protocol works" would be true
+   and misleading.
+4. **The deployed artefact outran the docs and the repository twice.** The site served `index-DCKPXs5d.js` while
+   `main` had moved, and the first public bundle shipped without a party token. The only thing that settles
+   which build is being scored is the bundle hash in the served HTML; every later report asserts it.
+5. **The hosted API's index is empty at the current read.** `/health` is ok and the subscriber is running, but
+   `/api/receipts` returns 0 against the 61/59 recorded in the deployment handoff before a restart. The stack
+   answers; the history it served is not there now.
+6. **The decision ledger has no outcome or review field.** A decision whose evidence expires is not flagged,
    and guard citations are not checked by anything. The format is promising but unvalidated at six entries.
-5. **The replay suite is fitted to known defects.** 6/6 measures testability of the six guards, not discovery
+7. **The replay suite is fitted to known defects.** 6/6 measures testability of the six guards, not discovery
    power. It would not have found the 103 ms key-cache leak, which came from adversarial measurement.
 
 ## If another build copies this
@@ -67,5 +82,7 @@ error path for missing configuration — not a banner alone. A warning can be mi
 4. Make the safe path the default in every mode resolver, and make "unconfigured" an error — not a fallback.
 5. Measure the three numbers that decide architecture before building on them: per-operation cost, cold-path
    latency, and the ceiling imposed by the storage or settlement layer.
-6. Record the trust assumptions in the same place as the guarantees. "A single verifier oracle" is a design
+6. Exercise every user-facing capability in a build with no test keys or shortcut branches, or the green run is
+   a statement about the shortcut.
+7. Record the trust assumptions in the same place as the guarantees. "A single verifier oracle" is a design
    fact; a rubric criterion that only asks whether verification works will miss it.

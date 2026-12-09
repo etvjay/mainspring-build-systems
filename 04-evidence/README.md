@@ -33,7 +33,9 @@ make audit      # exit 0
 | coverage | 100.00 / 99.24 / 96.43 / 100 |
 
 Full log: [`data/raw/make-verify.log`](../data/raw/make-verify.log); summary:
-[`data/gates.json`](../data/gates.json).
+[`data/gates.json`](../data/gates.json). The deployed branch `a856f9a` reports a larger suite — 38 contract,
+14 shared, 34 console, 46 backend tests, `make verify` green — because it adds the wallet and retention
+regressions; those counts are copied from the branch report, not re-run here.
 
 What this proves: a stranger can build and test the tree without the author's machine. What it does not prove:
 that the tree is correct. The same clean clone fails the D4 probe
@@ -54,6 +56,11 @@ the transaction hash read back from Arc. Source: the console thread report, repr
 | 5 | evaluate + attest | `0xD1A521f4…15bD` | `0x9de86919…c781` | verifier demo key, browser | stage 0 PAID |
 | 6 | withdraw | `0x0163A6Ca…b6D5` | `0x77851f75…2b96` | contractor demo key | escrow released |
 
+One correction from the later adjudication run: row 2's transaction registers a different agreement
+(`0x87698177…`, stage 0 LOCKED) than the agreement rows 3–6 act on (`0x7ee1f11a…`, registered by
+`0x6c053cf1…`). Each row verifies on its own; the table's continuity between rows 2 and 3 does not. The
+adjudication report records this inside P1's evidence rather than smoothing it over.
+
 No row is signed by the service key. This is the closing evidence for the ledger entry that recorded the
 opposite gap ("all writes were relayer-signed"). Three negative checks hold the line:
 
@@ -61,6 +68,43 @@ opposite gap ("all writes were relayer-signed"). Three negative checks hold the 
   `backend/test/api-auth.test.ts` asserts all six return 404.
 - An attestation signed with a client key reverts `NotVerifier()`.
 - A party API token on `/evaluate` returns `403 role: verifier`.
+
+## 2b. The browser acceptance cycle, after the wallet fix
+
+The first table above was produced with demo keys available. That is exactly how the injected-wallet defect
+survived: on every earlier run the local-key branch won before the wallet was asked to send anything. The later
+acceptance run built the console with **no** `VITE_DEMO_*` keys and signed through an injected EIP-1193 wallet,
+one transaction per step, on agreement `0x6e0f1cc2…`:
+
+| Step | Transaction |
+| --- | --- |
+| approve USDC | `0x2b1f185cc1b05b0404198c886fbfa7a02ed5deace8297de89b440fea2cb05ba8` |
+| registerAgreement | `0x9f8cf1dd367ba87965829a70255cb0c175fdf02f7a82471c1a5566b283d30106` |
+| openStage | `0x7885ad681f02a007f27fbfb3a5dcbe87adfe88456a8194cec60e1bcc43217cc5` |
+| submitEvidence | `0x305ae11f1f2515cc28281c2a211cee83ccfd509e84c53ccd13e7a8858995f467` |
+| attest (EIP-712, `eth_signTypedData_v4`) | `0x16d7a3df576c0da2e08b06a5321950a783e77d6eb2973efa77bcc6b168650fc3` |
+| withdraw | `0x1712dca9f9fe2bda74f74820a086341098019dd741061b3ef9cd8ac317f05f06` |
+
+Re-read on chain at 2026-12-09T19:05Z: stage 0 is state `4` (SETTLED), amount `100000`, evidenceHash
+`0x1a93b199…83d5`, `evidenceExpiresAt 1800729483` (unix seconds), and the register, attest and withdraw
+receipts all report `status true`. The evidence expiry is the direct refutation of the millisecond write:
+the same field held `1801390298642` on the earlier demo agreement.
+
+The run's limit is named in its report and kept here: the browser ran against **an API launched from the same
+commit**, not the published API.
+
+## 2c. The deployed artefacts
+
+| Artefact | What was verified |
+| --- | --- |
+| Console `https://etvjay.github.io/mainspring/` | HTML references `assets/index-BAPbb2Fb.js`; the served file hashes to `08aa3322…a089` (395,086 B), built from `fix/console-wallet@a856f9a` |
+| Hosted API `https://mainspring.64-177-224-185.sslip.io` | `/health` returns `ok: true`, chain 5042002, registry `0xe061688e…ad62`, subscriber running, 0 subscriber errors |
+| Registry | live reads match the shared package (section 3) |
+
+A caveat that belongs in the evidence rather than the deployment prose: at the read above the hosted API's
+`/api/receipts` returned `count: 0, written: 0` on an empty index, while the deployment handoff had recorded
+`count: 61, written: 59` before the restart. The service answers and is healthy; its index is not currently
+carrying the earlier receipts. That is stated as observed, not explained away.
 
 ## 3. Live on-chain state
 
@@ -111,11 +155,13 @@ layer is live; it does not prove the bytes decrypt to a particular agreement, be
 
 ## 5. The evaluation harness
 
-The rubric's automated half was run against this deployment by the evaluation thread: **50.6 % overall,
-65.8 % on automatic criteria, 17 pass / 5 fail / 2 blocked / 9 need human**, in 185 s. It exercised the live
-flow, the browser, a clean-clone build, and the security gates. Verbatim:
-[`data/eval-report.md`](../data/eval-report.md). That is the strongest single piece of evidence in this
-repository *against* the build: the protocol core passes, the judge-facing surface does not.
+The rubric's automated half was run against successive deployments by the evaluation thread. The latest scored
+result is **87.8 %** (30 pass · 2 fail · 1 needs-human), a recomputation over the last full 83.8 % run
+(harness `b6bf8a9`) with three fresh browser verdicts. The progression — 50.6 → 68.3 → 70.5 → 83.8 → 87.8 — is
+in [02](../02-evaluation-system/README.md#the-harness-and-what-five-runs-moved); every step names the defect it
+exposed. Verbatim: [`data/eval-browser-87.8.md`](../data/eval-browser-87.8.md) and
+[`data/eval-report.md`](../data/eval-report.md). This is the strongest single piece of evidence *against* the
+build as it stood at each step: the protocol core passed early, the judge-facing surface did not.
 
 ## 6. What this evidence does not establish
 
@@ -123,10 +169,11 @@ repository *against* the build: the protocol core passes, the judge-facing surfa
   hashes and the resulting live state are consistent, but this document did not click through the UI.
 - **No mainnet evidence.** The deployment is Arc testnet (5042002). Mainnet chain 5042 is a stated intention,
   not a fact.
-- **The Walrus site is not durable evidence.** It is published on testnet with 53 epochs; the site object
-  exists, the public proxy URL from the run was a sandbox address and should not be relied on.
-- **The evaluation score is one run against one deployment.** It is 50.6 % overall, measured on 2026-12-09
-  ([02](../02-evaluation-system/README.md#the-harness-run)); the merged tree has no re-scored run, and two of
-  its failures (R3, R4) plus one blocker (E1) were addressed after the run.
+- **The console is hosted on GitHub Pages, not Walrus Sites.** Pages is durable while the account and repo
+  exist, but it is a single account-scoped host; Walrus Sites was abandoned because its portal chunking made
+  route loading unreliable. The bundle hash, not the URL, is the identity of what was scored.
+- **There is no post-fix score.** The two failures in the 87.8 % table (E1, E5) are fixed and pass in an
+  acceptance run, but no full harness run has been scored on the deployed stack since. Reading them in would
+  give 95.8 %, which this repository does not print because no run measured it.
 - **Gas and latency numbers are recorded measurements**, not re-measured here. They come from the spike and
   console reports; their commands are named in `METHOD.md`.

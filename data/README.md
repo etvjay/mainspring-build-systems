@@ -8,7 +8,10 @@ The data files are cited from the prose. Paths are relative to the repository ro
 | `defect-matrix.json` | Mutation matrix on `a1ba7f4` (D4 defect live). |
 | `defect-matrix-merged.json` | Mutation matrix on the merged head `702f57b` (all six guards present). |
 | `eval-report.md` | Verbatim 33-criterion harness report. |
-| `eval-report.json` | The harness score, group table, failures and blocked criteria. |
+| `eval-report.json` | The 50.6 % run's score, group table, failures and blocked criteria. |
+| `eval-browser-87.8.md` | Verbatim browser-driver report and the 87.8 % recomputation. |
+| `eval-progression.json` | The five scored steps, their trees, and the defects that moved each one. |
+| `deployment.json` | Served console hash, hosted API health, repo heads, acceptance cycle transactions. |
 | `signers.json` | Signer-per-step table from the UI session. |
 | `measurements.json` | Seal, event, gas and retention measurements with their source. |
 | `gates.json` | Recorded and re-run gate outputs. |
