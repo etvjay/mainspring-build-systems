@@ -33,7 +33,7 @@ honesty about public EVM data (S6), simulated-surface labelling (E2), and visibl
 
 > **TODO — not sourced.** The harness being built in the product repository (`eval/`) is not present at the
 > pinned commit `a1ba7f4`, and `reports/eval-automation.md` did not exist on the captain drive when this
-> section was written (checked 2026-12-09 10:5x UTC). Consequently **no per-criterion pass/fail table and no
+> section was written (checked 2026-12-09 10:50 UTC). Consequently **no per-criterion pass/fail table and no
 > weighted score are reported here.** The design above is sourced from `criteria.json`; the score is not
 > estimated, inferred, or filled in.
 
