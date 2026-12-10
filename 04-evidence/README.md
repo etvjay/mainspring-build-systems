@@ -97,14 +97,26 @@ commit**, not the published API.
 
 | Artefact | What was verified |
 | --- | --- |
-| Console `https://etvjay.github.io/mainspring/` | HTML references `assets/index-BAPbb2Fb.js`; the served file hashes to `08aa3322…a089` (395,086 B), built from `fix/console-wallet@a856f9a` |
-| Hosted API `https://mainspring.64-177-224-185.sslip.io` | `/health` returns `ok: true`, chain 5042002, registry `0xe061688e…ad62`, subscriber running, 0 subscriber errors |
+| Console `https://etvjay.github.io/mainspring/` | HTML references `assets/index-C5gOuold.js`; the served file hashes to `60bb58d5…e716` (395,384 B), built from `main@f8a2a0b` with the four `VITE_*` values recorded in `docs/DEPLOY.md` |
+| Hosted API `https://mainspring.64-177-224-185.sslip.io` | `/health` returns `ok: true`, chain 5042002, registry `0xe061688e…ad62`, subscriber running, 0 subscriber errors, `pendingWritebacks: 0` |
+| Receipts index | `/api/receipts` returned `count: 79, written: 79` at the 2026-12-10 read; the final harness run recorded 76/76 |
 | Registry | live reads match the shared package (section 3) |
 
-A caveat that belongs in the evidence rather than the deployment prose: at the read above the hosted API's
-`/api/receipts` returned `count: 0, written: 0` on an empty index, while the deployment handoff had recorded
-`count: 61, written: 59` before the restart. The service answers and is healthy; its index is not currently
-carrying the earlier receipts. That is stated as observed, not explained away.
+One current defect is visible in this same index and belongs here, not in a footnote: stopped on
+`0x7c29844b…` it returns `evidenceHash 0xd45850d8…`, `blobId null`, `endEpoch null`, and
+`evidenceExpiresAt 1801390298642` (milliseconds). That row was migrated from the retired sandbox; the evidence
+metadata did not come with it. On a fresh agreement from the final run (`0x3d9574…`) the blob
+`18gBrMvZ…FXhI` fetched at HTTP 200, 661 bytes, with the matching commitment. The consequence is plain: a
+historical agreement renders without its evidence blob, and new ones are correct. This is why P3 fails and P4
+blocks in section 5.
+
+## 2d. Reliability, observed
+
+| Behaviour | Evidence |
+| --- | --- |
+| Arc backfill is bounded and resumable | Replay from the registry deployment block on a fresh `DATA_DIR`: `caughtUp: true` in 23.2 s, 76 events applied, 101 agreements, 0 throttled, 0 errors |
+| Agreements are rebuilt from `AgreementRegistered` | A fresh index reaches the same agreement set from chain events; no dependence on prior state |
+| Receipt writebacks retry | 76/76 written on the host at the final run; 79/79 at the later read; `/health` exposes `pendingWritebacks` and `writebackRetries` |
 
 ## 3. Live on-chain state
 
@@ -155,13 +167,16 @@ layer is live; it does not prove the bytes decrypt to a particular agreement, be
 
 ## 5. The evaluation harness
 
-The rubric's automated half was run against successive deployments by the evaluation thread. The latest scored
-result is **87.8 %** (30 pass · 2 fail · 1 needs-human), a recomputation over the last full 83.8 % run
-(harness `b6bf8a9`) with three fresh browser verdicts. The progression — 50.6 → 68.3 → 70.5 → 83.8 → 87.8 — is
-in [02](../02-evaluation-system/README.md#the-harness-and-what-five-runs-moved); every step names the defect it
-exposed. Verbatim: [`data/eval-browser-87.8.md`](../data/eval-browser-87.8.md) and
-[`data/eval-report.md`](../data/eval-report.md). This is the strongest single piece of evidence *against* the
-build as it stood at each step: the protocol core passed early, the judge-facing surface did not.
+The harness was run against successive deployments by the evaluation thread. The final score is **95.6 %**
+(31 pass · 1 fail · 1 blocked · 0 needs-human) on `main@f8a2a0b` and the served bundle `index-C5gOuold.js`,
+in a 399 s run. The progression — 50.6 → 68.3 → 70.5 → 83.8 → 87.8 → 91.8 → 95.6, with one 81.6 dip caused by a
+Walrus writer fault — is in [02](../02-evaluation-system/README.md#the-harness-and-what-the-runs-moved); every
+step names the defect it exposed. Verbatim: [`data/eval-report.md`](../data/eval-report.md) and
+[`data/eval-progression.json`](../data/eval-progression.json).
+
+The score is not "complete", and the two open criteria are a data defect rather than behaviour: the index does
+not carry `blobId` for agreements migrated from the retired sandbox (already visible above), so P3 fails and
+P4 blocks on the historical flow while a fresh agreement verifies end to end.
 
 ## 6. What this evidence does not establish
 
@@ -172,8 +187,9 @@ build as it stood at each step: the protocol core passed early, the judge-facing
 - **The console is hosted on GitHub Pages, not Walrus Sites.** Pages is durable while the account and repo
   exist, but it is a single account-scoped host; Walrus Sites was abandoned because its portal chunking made
   route loading unreliable. The bundle hash, not the URL, is the identity of what was scored.
-- **There is no post-fix score.** The two failures in the 87.8 % table (E1, E5) are fixed and pass in an
-  acceptance run, but no full harness run has been scored on the deployed stack since. Reading them in would
-  give 95.8 %, which this repository does not print because no run measured it.
+- **No criterion stands the stack up cold.** R1 proves a clean clone builds and reproduces the served bundle;
+  it does not prove the deployment can be recreated. A wrong package id and a stale image tag survived in
+  production for an hour with every code check green. The fix is future work, described in
+  [02](../02-evaluation-system/README.md#the-gap-that-remains-no-cold-stack-criterion).
 - **Gas and latency numbers are recorded measurements**, not re-measured here. They come from the spike and
   console reports; their commands are named in `METHOD.md`.

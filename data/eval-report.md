@@ -2,55 +2,47 @@
 
 ## Outcome
 
-**Overall 83.8%** (29 pass · 0 fail · 1 blocked · 3 needs-human). Automatic-only score: **93.3%**.
+**95.6%** (31 pass · 1 fail · 1 blocked · 0 needs-human) on `main@f8a2a0b`, served bundle `index-C5gOuold.js`, hosted API `https://mainspring.64-177-224-185.sslip.io`.
 
-| Group | Weight | Pass | Fail | Blocked | Needs human | Score | Weighted |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| protocol | 40 | 18 | 0 | 0 | 0 | 100.0% | 40.00 |
-| security | 25 | 5 | 0 | 0 | 1 | 83.3% | 20.83 |
-| experience | 20 | 2 | 0 | 1 | 2 | 40.0% | 8.00 |
-| reproducibility | 15 | 4 | 0 | 0 | 0 | 100.0% | 15.00 |
-| **Overall** | 100 | 29 | 0 | 1 | 3 | **83.8%** | **83.83** |
+| Group | Weight | Pass | Fail | Blocked | Score | Weighted |
+| --- | --- | --- | --- | --- | --- | --- |
+| protocol | 40 | 16 | 1 | 1 | 88.9% | 35.56 |
+| security | 25 | 6 | 0 | 0 | 100.0% | 25.00 |
+| experience | 20 | 5 | 0 | 0 | 100.0% | 20.00 |
+| reproducibility | 15 | 4 | 0 | 0 | 100.0% | 15.00 |
+| **Overall** | 100 | 31 | 1 | 1 | **95.6%** | **95.56** |
 
-Arithmetic as the harness emits it: `protocol 100.0% × 40 = 40.00 + security 83.3% × 25 = 20.83 + experience 40.0% × 20 = 8.00 + reproducibility 100.0% × 15 = 15.00 = 83.83 / 100`.
+Arithmetic: `protocol 88.9% × 40 = 35.56 + security 100.0% × 25 = 25.00 + experience 100.0% × 20 = 20.00 + reproducibility 100.0% × 15 = 15.00 = 95.56 / 100`.
 
-Six protocol criteria moved from needs-human to pass on their own transactions, through `eval/adjudications.json` — a file that can only move a `needs-human` or `blocked` verdict, must carry the reads that settled it, and can never overrule a `fail`. Every line below is re-checkable at the hash named.
+Run: 399 s, `eval/report.json` written 2026-12-09T22:33:30Z. Bundle read from the served HTML and hashed twice: **`index-C5gOuold.js`, sha256 `60bb58d521e16501345f9a1390a51d022960f42697cd6e638cd9f3cbf9d3e716`**, identical across two downloads. Payer `0x0ac6611F…` held 0.3685 USDC before the browser cycle and 0.1619 after; payee went 2.7251 → 2.8212 USDC, so the settlement moved real value on Arc.
 
-**What is being scored.** `main` at `10297c9` (merged into the harness branch at `30c1b31`, harness at `b6bf8a9`) against the published site serving bundle **`index-DCKPXs5d.js`**, read from the served HTML at 2026-12-09T15:29:07Z. Payer `0x0ac6611F…` held **1.35748123776588868 USDC** at 15:29:38Z. Run: 182 s.
+## The two open criteria, and what they actually are
 
-## The six protocol criteria, each in one chain fact
+**P3 — ciphertext retrievable from Walrus — FAIL, and P4 — unauthorized party cannot decrypt — BLOCKED.** Both hang on one fact: the API's evidence index reports no blob for the agreement the headless flow uses. The flow asked for `blobId`, got `""`, and the aggregator URL degenerated to `/v1/blobs/` (0 bytes). P4 then has nothing to point Seal at.
 
-The session under test is agreement **`0x7ee1f11a5248fdfc709a03fccea717439c8e3115f622753de26673541deaa763`** ("Halcyon — bridge adapter audit"), three keys, every row signed by a party.
+It is not the writer and it is not Seal. The same run's browser cycle sealed, uploaded and settled a *fresh* agreement `0x3d9574…` whose evidence the index does report — blob `18gBrMvZfZXTiybLQXluUtD_fncOe6jTL6hQqynFXhI`, endEpoch 650, commitment matching `stages()` — and the verifier decrypted that payload and settled the stage. What is missing is historical: of 62 evidenced stages in the index on this host, the migrated ones carry `blobId: null` and `endEpoch: null`, because the evidence metadata lived on the retired sandbox and was not carried across. The headless flow reads its blob from that same index, so it inherits the hole.
 
-- **P1 two parties create and authorize — PASS.** `agreements(0x7ee1f11a…)` returns payer `0x0ac6611F…`, payee `0x0163A6Ca…`, verifier `0xD1A521f4…`, `active: true`; the registration, the open/submit steps and the attestation are signed by exactly those keys, each `status 0x1`.
-- **P5 client funds escrow — PASS.** Inside register tx `0x6c053cf1…`, USDC Transfer from the client to the registry for **100 000 units (0.1 USDC)** = the sum of the two 50 000 stage amounts.
-- **P6 contractor submits evidence — PASS.** submitEvidence tx `0x1249a3b4…` from the payee carries `evidenceHash 0xf00ea84e…` and `expiry 1804066023`; the blob behind it fetches from the aggregator at **HTTP 200, 680 bytes**, equal to the record's `ciphertextBytes`; expiry sits 86 400 s above the on-chain floor (`agreementEnd 1801387623 + DISPUTE_TAIL 2592000`).
-- **P8 authorized verification — PASS.** attest tx `0x9de86919…` signed by the verifier `0xD1A521f4…` (distinct from payer and payee), action `1` approve, sequence 2; the contract reverts any signature that does not recover to the agreement's verifier (`ReactiveEventRegistry.sol:265`), and the runner's live negative test saw a wrong-signer attestation revert.
-- **P11 correct payment — PASS.** withdraw tx `0x77851f75…` moved **USDC 50 000** from the registry to the payee, exactly `stages(0x7ee1f11a…,0).amount`; `pendingWithdrawals(payee)` reads 0 afterwards.
-- **P15 full cycle repeats — PASS.** agreement `0x864fa2a3…` (created 12:03Z, after the measured cycle) and the published demo `0x7c29844b…` both read `stages(…,0).state = 4 (PAID)` with the same three roles; the API lists 24 agreements in status COMPLETE with stages SETTLED.
+So the honest reading is: **the Walrus path works for new evidence and is unverifiable for pre-migration evidence.** P3 would pass on a fresh agreement; it currently cannot, because the flow's sandbox agreement predates the host move.
 
-**One correction to the session table.** The register tx given as row 2, `0x3428b61b…c48b0`, registers a *different* agreement (`0x87698177…`) whose stage 0 still reads LOCKED (1). Rows 3–6 act on `0x7ee1f11a…`, registered by `0x6c053cf1…`. Each row verifies on its own; the table's continuity between rows 2 and 3 does not. That is recorded inside P1's evidence rather than smoothed over.
+**One data defect worth fixing anyway:** several rows serve `evidenceExpiresAt` in milliseconds (`1801390298642`) where the chain holds seconds (`1801390298`). Fresh rows are correct; the migrated ones are 1000× too large.
 
-## R1 now proves the artefact, not just the tree
+## Everything else, measured in this run
 
-The clean clone builds and passes `make verify`, and then rebuilds the console with the deploy environment (`VITE_BASE=/mainspring/`, `VITE_API_MODE=http`, `VITE_ARC_REGISTRY_ADDRESS=0xe061688e…ad62`, `VITE_SIMULATE_TX=false`) and compares hashes: **the rebuilt asset `index-DCKPXs5d.js` equals the served bundle**. The earlier caveat — that R1 only proved the tree built — is closed, and the comparison is now part of the run rather than a claim in a report.
+- **E1 passes end to end in one browser session, 9/9 steps**, draft → register → open → seal → submit → attest → withdraw, stage reaching SETTLED, with the wallet injected by the harness and the keys never leaving Node.
+- **E5 passes** on the fresh agreement: blob id visible on the stage page, commitment matching the chain, countdown "44d 23h 55m left" following the registry floor.
+- **P13 passes**: `receipt-written` reaches the SSE stream and the named blob fetches from the aggregator with content referencing the eventId. 76/76 receipts on the host carry writebacks.
+- **P1, P5, P6, P8, P11, P15 pass** on their transactions (in `eval/adjudications.json`): escrow 100 000 units funded in the register tx, evidence committed with an expiry above the dispute floor, verifier-only attestation, withdrawal of exactly the stage amount, two further agreements at the same terminal state.
+- **S6 passes** on the served copy: the previous bundle's "the blob id and its commitment go on chain" is gone, replaced by text that says Arc carries the commitment and the expiry and the indexer records the blob id. Verified in the served asset, not the source.
+- **P14** under ADR 0009; **P16** rejects replayed, out-of-order, expired, tampered and wrong-signer attestations; **S1–S6** clean; **R1** clean clone builds and `make verify` passes with the rebuilt asset matching the served bundle; **R2–R4** green, including the replay script now importing `REGISTRY_ADDRESS` instead of hardcoding it; **E3** axe 0 critical / 0 serious; **E4** no overflow at 390 or 1440 px.
 
-## The one blocked criterion
+## What remains unmeasured or environment-dependent
 
-**E1 — full cycle at demo scale, in the browser — BLOCKED at verify.** Book passes (draft navigates to `/app/agreements/0x…`; the 6500/9000 template is refused by policy at the 5 USDC cap, 0.5/0.5 returns 200), the stage page and its evidence route render and are reachable, and verify is reached with its signing control — but signing needs a browser wallet the harness does not hold. By design, not a defect.
-
-## What is left for a person, and what they would do
-
-- **S6 — the privacy claim is honest about public EVM data.** Read the privacy copy on the site and compare it to what actually reaches Arc: amounts and evidence commitments are public, the evidence body is Sealed. Judge whether the wording overstates.
-- **E2 — every simulated surface is labelled.** Open the console with no wallet attached and confirm each surface that shows sample or simulated values says so, rather than presenting them as live.
-- **E5 — evidence risk is visible (blobId, expiry, countdown).** Open a stage with evidence and confirm the blobId, the expiry date and a countdown are all on screen, and that they match `stages()` on chain.
-
-## The rest of the run, unchanged and green
-
-P13 passes (`receipt-written` for eventId `0xefe3d57b…` on SSE after 11.7 s, blob `RJD-ZwVk…` fetched 200 with matching content); P14 passes under ADR 0009 (LOCKED → payee `openStage` → OPEN); P16 rejects replayed, out-of-order, expired, tampered and wrong-signer attestations live; Seal returns a ciphertext and refuses an outsider identity; S1–S5 clean (`gitleaks`, `forge` lint baseline, `slither` with documented Low/Informational findings, `semgrep`, `pnpm audit`, licence gate); R2–R4 green; E3 axe 9 routes, 0 critical, 0 serious; E4 no overflow across 18 route/viewport pairs.
+1. **P3/P4 rest on a stale index row**, not on a product defect; re-pointing the flow at a freshly created agreement would measure them for real.
+2. **Needs-human: none left.** Every criterion is either measured by the runner or settled by adjudication with a hash or a quoted served string behind it. That is a stronger claim than the earlier reports could make, and it rests on the browser suite added in `915b338` plus the six transaction-level adjudications.
+3. **The VPS is the only host.** The retired sandbox answers 503 and must not be scored; `EVAL_API` must point at the VPS or the run measures nothing.
 
 ## Notes for whoever repeats this
 
-- Re-run: `cd eval && pnpm install && pnpm eval`, with `EVAL_KEYS` and the drive handoffs. `EVAL_ADJUDICATIONS` overrides the adjudication file; without one, needs-human criteria stay needs-human.
-- Offline copy of the harness: `handoffs/eval-harness.bundle` (789 KB, branch `eval-harness` at `b6bf8a9`).
-- A host outage is not a product failure: `/health` 503/502 means the preview proxy lost the sandbox; criteria touched in that window are void and must be re-run.
+- `cd eval && EVAL_API=https://mainspring.64-177-224-185.sslip.io pnpm eval` (~7 min with the browser suite).
+- Verify the writer before scoring: `/api/receipts` should show `count == written` with no pending writebacks, and `/health` `subscriber.errors: 0`. A `balance::split` abort means the writer's coin cannot cover the write and P3/P4/E1/E5 will all fail downstream of it.
+- A bundle hash is only meaningful with its build env; `docs/DEPLOY.md` now records the four `VITE_*` values beside the hash.

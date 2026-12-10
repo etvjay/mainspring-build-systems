@@ -23,7 +23,9 @@ supports each, and the limit of each.
 | Every UI step was signed by its owning party | Copy with source | `data/signers.json`, console report | The session was not re-run here; hashes and live state are consistent |
 | A ciphertext blob is retrievable today | Re-run (HTTP GET) | `data/onchain.json#walrus_read` | Proves liveness, not that the bytes decrypt to a specific agreement |
 | The 33 criteria have weights 40/25/20/15 and 24 are automatable | Copy with source | `data/criteria.json` | The weights are a builder judgement, not an external standard |
-| The harness score moved from 50.6 % to 87.8 % | Five scored runs by the evaluation thread; copied with their reports | `data/eval-report.md`, `data/eval-browser-87.8.md`, `data/eval-progression.json` | The 87.8 is a recomputation over the 83.8 run with three fresh browser verdicts, not a fresh full run; the 68.3 step survives only in the owner's summary |
+| The harness score moved from 50.6 % to 95.6 % | Eight measurements by the evaluation thread; copied with their reports | `data/eval-report.md`, `data/eval-browser-87.8.md`, `data/eval-progression.json` | 68.3, 81.6 and 91.8 survive only in summaries; the reports that produced them were overwritten |
+| The migration data defect is real | Re-run (`curl /api/agreements/0x7c29…`) plus the final harness report | `data/deployment.json#migrated_row_defect` | One agreement inspected; the harness reports the same shape across 62 evidenced stages |
+| Fresh evidence verifies | Re-run (aggregator GET) plus the harness browser cycle | `data/deployment.json#fresh_evidence` | 661 bytes retrieved; decryption was performed by the harness, not here |
 | The deployed console and API are the artifacts described | Re-run (`curl`, sha256, `/health`) | `data/deployment.json` | Health and asset identity only; the hosted index was empty at the read |
 | The post-fix browser cycle landed | Re-run (`cast call`, `cast receipt`) | `data/onchain.json#acceptance_cycle` | Read-only chain check; the acceptance run itself used a locally launched API |
 
@@ -52,9 +54,9 @@ of the reported fix (commits `3f5e1bd`, `b49dda2`/`2c6992d`, `35ca602`, `a1ba7f4
   window. Neither is a distribution.
 - **Time.** Testnet parameters, dependency advisories, and the deployed contract can change. The defect matrix
   records `a1ba7f4` (D4 live) and `10297c9` (all six pass); on-chain reads are timestamped.
-- **Deployment drift.** The served bundle is the only reliable identifier of the scored console. The hosted API
-  answered with an empty receipt index at the read, so its history claims are copied from the handoff and
-  labelled as such.
+- **Deployment drift.** The served bundle plus its four `VITE_*` build values is the only reliable identifier of
+  the scored console. No check stands the stack up cold, so a green code tree does not prove the service can be
+  recreated; that is named as future work, not claimed.
 - **Environment state.** The harness's blocked criteria (E1, P13) depend on a hosted API and a Sui wallet
   balance at run time. They are observations of that deployment, not necessarily of the code.
 

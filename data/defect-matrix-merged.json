@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-09T19:03:45.628Z",
-  "tree": "mainspring@10297c9",
+  "generatedAt": "2026-12-10T05:39:48.919Z",
+  "tree": "mainspring@f8a2a0b",
   "suite": "02-evaluation-system/defects (vitest, six replay scenarios)",
   "baselineExitCode": 0,
   "baseline": {
@@ -56,7 +56,7 @@
       "id": "D5",
       "name": "Evidence expiry below the on-chain floor",
       "probe": "tests/d5-expiry-floor.test.ts",
-      "file": "backend/src/index.ts",
+      "file": "backend/src/evidence/retention.ts",
       "direction": "reintroduce",
       "baseline": "passed",
       "mutant": "failed",

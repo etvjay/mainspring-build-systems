@@ -1,12 +1,18 @@
 {
-  "read_at": "2026-12-09T19:05Z",
+  "read_at": "2026-12-10T05:50Z",
   "console": {
     "url": "https://etvjay.github.io/mainspring/",
-    "html_asset": "assets/index-BAPbb2Fb.js",
-    "served_sha256": "08aa3322ed0978db6dd59ec33d14f251dd7b2301aa2beef90c37fe211f8ea089",
-    "served_bytes": 395086,
-    "built_from": "fix/console-wallet@a856f9a",
-    "rebuild_match": "reported by two independent machines (reports/jam_01M9DXXB25H937S2TEV6S24RS7.md)"
+    "html_asset": "assets/index-C5gOuold.js",
+    "served_sha256": "60bb58d521e16501345f9a1390a51d022960f42697cd6e638cd9f3cbf9d3e716",
+    "served_bytes": 395384,
+    "built_from": "main@f8a2a0b",
+    "rebuild_match": "reported by two independent machines (reports/jam_01M9DXXB25H937S2TEV6S24RS7.md)",
+    "build_env": {
+      "VITE_BASE": "/mainspring/",
+      "VITE_API_MODE": "http",
+      "VITE_ARC_REGISTRY_ADDRESS": "0xe061688ea455d9b13801f7b52b99407d9514ad62",
+      "VITE_SIMULATE_TX": "false"
+    }
   },
   "api": {
     "url": "https://mainspring.64-177-224-185.sslip.io",
@@ -18,14 +24,18 @@
       "subscriber_errors": 0,
       "lastArcBlock": 76470295
     },
-    "receipts_read": { "count": 0, "written": 0, "note": "current process answers with an empty index; the deployment handoff recorded count 61 / written 59 before the restart (handoffs/build-manifest.md:329)" },
+    "receipts_read": {
+      "count": 79,
+      "written": 79,
+      "note": "read 2026-12-10; the final harness run recorded 76/76"
+    },
     "stack": "Docker Compose: Postgres 16 + API image, behind the owner's existing Caddy; guard timer restores the site block if another deploy wipes the Caddyfile (owner's host setup, not in the repo guide)"
   },
   "repo": {
-    "main": "10297c9",
+    "main": "f8a2a0b",
     "deployed_branch": "fix/console-wallet",
-    "deployed_commit": "a856f9a",
-    "branch_tip_at_read": "1b5f029",
+    "deployed_commit": "f8a2a0b",
+    "branch_tip_at_read": "f8a2a0b",
     "eval_branch": "eval-harness"
   },
   "cycle": {
@@ -42,5 +52,20 @@
       "withdraw": "0x1712dca9f9fe2bda74f74820a086341098019dd741061b3ef9cd8ac317f05f06"
     },
     "verified_live": "stage 0 reads state 4 (SETTLED) with amount 100000 and the same evidenceHash/expiry; register, attest and withdraw receipts all status true"
+  },
+  "migrated_row_defect": {
+    "agreement": "0x7c29844b97daf3b63738eb9819fe42b4e8826b008e39506eba841a08d7ee6505",
+    "blobId": null,
+    "endEpoch": null,
+    "evidenceExpiresAt_api": 1801390298642,
+    "evidenceExpiresAt_chain": 1801390298,
+    "consequence": "historical agreement renders without its evidence blob; fresh agreements are correct"
+  },
+  "fresh_evidence": {
+    "agreement": "0x3d9574 (headless run)",
+    "blobId": "18gBrMvZfZXTiybLQXluUtD_fncOe6jTL6hQqynFXhI",
+    "http_status": 200,
+    "bytes": 661,
+    "sha256": "80bf7cd3d75e1eee42fb9d2e2f528ac70d00e800a57e56afc015538e4577f3e1"
   }
 }

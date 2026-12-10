@@ -80,9 +80,9 @@ const defects = [
     id: "D5",
     name: "Evidence expiry below the on-chain floor",
     probe: "tests/d5-expiry-floor.test.ts",
-    file: "backend/src/index.ts",
-    find: "BigInt(config.limits.disputeTailSeconds)",
-    replace: "300n",
+    file: "backend/src/evidence/retention.ts",
+    find: "return agreementEnd + disputeTailSeconds;",
+    replace: "return agreementEnd + 300;",
     direction: "reintroduce",
   },
   {

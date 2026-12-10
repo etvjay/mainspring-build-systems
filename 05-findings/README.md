@@ -11,7 +11,9 @@ one decision never written down is the one still broken.
 the build does what it claims. The replay suite asks whether the checks would notice if it stopped. A build can
 score well on the first and fail the second — this one does, at D4. And a build can pass the hard protocol
 checks while scoring zero on the interface a judge touches: the first scored run measured 83 % security,
-56 % protocol, **0 % experience**. Nothing about that split was visible in the aggregate 50.6 %.
+56 % protocol, **0 % experience**. Nothing about that split was visible in the aggregate 50.6 %. Seven runs
+later the same rubric read 100 % security, 100 % experience and 88.9 % protocol, where the remaining protocol
+gap was a data defect and not a behaviour.
 
 **3. Mutation is the cheap part.** Reintroducing each known defect in a scratch copy and requiring the probe to
 fail took one runner script and 14 seconds of compute. Without it, 6/6 "covered" would be an assertion about
@@ -56,19 +58,25 @@ error path for missing configuration — not a banner alone. A warning can be mi
 2. **Seven green gates certified the tree anyway.** This is the strongest evidence that the gate stack measures
    the wrong thing for semantic regressions. It does not mean the gates are useless; it means their green is
    routinely over-read.
-3. **The build is not green at the last scored run.** 87.8 % leaves S6 (privacy wording) for a person and two
-   failures, E1 and E5, that the next commit fixed. The protocol core was at 100 % while the console could not
-   complete its own cycle from an injected wallet — a pitch that starts from "the protocol works" would be true
-   and misleading.
-4. **The deployed artefact outran the docs and the repository twice.** The site served `index-DCKPXs5d.js` while
-   `main` had moved, and the first public bundle shipped without a party token. The only thing that settles
-   which build is being scored is the bundle hash in the served HTML; every later report asserts it.
-5. **The hosted API's index is empty at the current read.** `/health` is ok and the subscriber is running, but
-   `/api/receipts` returns 0 against the 61/59 recorded in the deployment handoff before a restart. The stack
-   answers; the history it served is not there now.
-6. **The decision ledger has no outcome or review field.** A decision whose evidence expires is not flagged,
+3. **The build is not complete at 95.6 %.** The one fail and one block (P3, P4) are a migration defect: the
+   index does not carry `blobId`/`endEpoch` for agreements moved from the retired sandbox, so a historical
+   agreement renders without its evidence blob. Fresh agreements verify end to end. The score is honest; the
+   product is not finished.
+4. **The score went backwards on an infrastructure fault.** 91.8 fell to 81.6 an hour later because the Walrus
+   writer aborted in `balance::split`; P3, P4, E1 and E5 failed downstream of it. No code changed. A live score
+   is an observation of a deployment, not a property of a repository, and a system that reports only its best
+   run is lying by omission.
+5. **The deployed artefact outran the docs and the repository more than once.** The site served
+   `index-DCKPXs5d.js` while `main` had moved; the first public bundle shipped without a party token; and a
+   wrong package id plus a stale image tag lived in production for an hour while every code check stayed green.
+   The bundle hash in the served HTML, with its build env, is the only thing that settles which build is being
+   scored.
+6. **No check stands the stack up cold.** A clean clone catches code drift. It did not catch deployment drift.
+   Until the harness deploys the compose stack from scratch and runs the cycle against that, "reproducible"
+   means the source, not the service.
+7. **The decision ledger has no outcome or review field.** A decision whose evidence expires is not flagged,
    and guard citations are not checked by anything. The format is promising but unvalidated at six entries.
-7. **The replay suite is fitted to known defects.** 6/6 measures testability of the six guards, not discovery
+8. **The replay suite is fitted to known defects.** 6/6 measures testability of the six guards, not discovery
    power. It would not have found the 103 ms key-cache leak, which came from adversarial measurement.
 
 ## If another build copies this
@@ -84,5 +92,7 @@ error path for missing configuration — not a banner alone. A warning can be mi
    latency, and the ceiling imposed by the storage or settlement layer.
 6. Exercise every user-facing capability in a build with no test keys or shortcut branches, or the green run is
    a statement about the shortcut.
-7. Record the trust assumptions in the same place as the guarantees. "A single verifier oracle" is a design
+7. Stand the stack up cold in CI: compose the service and database from scratch, point a built console at
+   it, run the cycle, and compare with the hosted instance. Deployment drift is invisible to a clean clone.
+8. Record the trust assumptions in the same place as the guarantees. "A single verifier oracle" is a design
    fact; a rubric criterion that only asks whether verification works will miss it.

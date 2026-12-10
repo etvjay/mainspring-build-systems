@@ -1,60 +1,27 @@
 {
-  "note": "Scores as documented at each run. The harness changed between runs (more criteria automated, adjudications added), so the progression measures the build and the harness together; that is stated in the prose.",
+  "note": "Scores as documented at each run. The harness changed between runs (more criteria automated, adjudications added), so the progression measures the build and the harness together; that is stated in the prose. Entries marked provenance:'summary' have no surviving run report.",
   "runs": [
-    {
-      "score_pct": 50.6,
-      "date": "2026-12-09",
-      "tree": "mainspring@a1ba7f4",
-      "counts": { "pass": 17, "fail": 5, "blocked": 2, "needs_human": 9 },
-      "source": "data/eval-report.md (first edition, retained in git history at tag/commit e84004b)",
-      "what_moved_it": "baseline: core protocol works; public console shipped no party token, draft 500 on empty Sui wallet, mobile overflow, migrate filter broken"
-    },
-    {
-      "score_pct": 68.3,
-      "date": "2026-12-09",
-      "tree": "pre-10297c9",
-      "source": "handoffs/capy-post.md names the step; no separate run report survives in the drive",
-      "what_moved_it": "stage routes and the dead surface between them (reported in the owner's summary)"
-    },
-    {
-      "score_pct": 70.5,
-      "date": "2026-12-09T15:20Z",
-      "tree": "mainspring@10297c9",
-      "counts": { "pass": 23, "fail": 0, "blocked": 1, "needs_human": 9 },
-      "source": "NOTES.md 15:20 entry",
-      "what_moved_it": "stage routes reachable and receipt writeback observable on SSE; R1 rebuild matches the served bundle; E1 blocked only at the wallet step"
-    },
-    {
-      "score_pct": 83.8,
-      "date": "2026-12-09T16:09Z",
-      "tree": "mainspring@10297c9, harness b6bf8a9",
-      "counts": { "pass": 29, "fail": 0, "blocked": 1, "needs_human": 3 },
-      "source": "data/eval-report.md",
-      "what_moved_it": "six protocol criteria adjudicated from on-chain hashes; P13 writeback pass; E3/E4 pass"
-    },
-    {
-      "score_pct": 87.8,
-      "date": "2026-12-09T17:40Z",
-      "tree": "mainspring@10297c9, harness a1f05ad",
-      "counts": { "pass": 30, "fail": 2, "blocked": 0, "needs_human": 1 },
-      "source": "data/eval-browser-87.8.md",
-      "what_moved_it": "browser driver settles all three experience criteria: E2 pass, E1 fail (injected wallet could not send), E5 fail (countdown mixed clocks; expiry written in ms)"
-    },
-    {
-      "score_pct": null,
-      "date": "2026-12-09T18:45Z",
-      "tree": "fix/console-wallet@a856f9a, deployed site index-BAPbb2Fb.js",
-      "counts": { "pass": null, "fail": null, "blocked": null, "needs_human": 1 },
-      "source": "reports/jam_01M9DXXB25H937S2TEV6S24RS7.md",
-      "what_moved_it": "E1 and E5 pass in an acceptance run with an injected wallet and no VITE_DEMO keys; no full harness run has been scored on the deployed stack, so no overall number is claimed"
-    }
+    { "score_pct": 50.6, "date": "2026-12-09", "tree": "mainspring@a1ba7f4", "counts": {"pass":17,"fail":5,"blocked":2,"needs_human":9}, "provenance": "report", "source": "git history, first edition of data/eval-report.md", "what_moved_it": "baseline: protocol core works; public console had no party token, draft 500 on empty Sui wallet, mobile overflow, migrate filter broken" },
+    { "score_pct": 68.3, "date": "2026-12-09", "tree": "before 10297c9", "provenance": "summary", "source": "handoffs/submission.md, handoffs/writeup.md", "what_moved_it": "dead stage routes: links rendered 'Stage not found'" },
+    { "score_pct": 70.5, "date": "2026-12-09T15:20Z", "tree": "mainspring@10297c9", "counts": {"pass":23,"fail":0,"blocked":1,"needs_human":9}, "provenance": "summary", "source": "NOTES.md 15:20 entry", "what_moved_it": "stage routes reachable, receipt writeback observable, R1 rebuild matches served bundle; E1 blocked only at the wallet step" },
+    { "score_pct": 83.8, "date": "2026-12-09T16:09Z", "tree": "mainspring@10297c9, harness b6bf8a9", "counts": {"pass":29,"fail":0,"blocked":1,"needs_human":3}, "provenance": "report", "source": "previous data/eval-report.md, retained in git history", "what_moved_it": "six protocol criteria adjudicated from on-chain hashes; P13 writeback pass; E3/E4 pass" },
+    { "score_pct": 87.8, "date": "2026-12-09T17:40Z", "tree": "mainspring@10297c9, harness a1f05ad", "counts": {"pass":30,"fail":2,"blocked":0,"needs_human":1}, "provenance": "report", "source": "data/eval-browser-87.8.md", "what_moved_it": "browser driver: E2 pass, E1 fail (injected wallet never executed), E5 fail (millisecond expiry, two-clock countdown)" },
+    { "score_pct": 81.6, "date": "2026-12-09T~18:40Z", "tree": "unchanged", "provenance": "summary", "source": "handoffs/submission.md and the Captain's account", "what_moved_it": "a service fault, not a code change: the Walrus writer aborted in balance::split; P3/P4/E1/E5 failed downstream" },
+    { "score_pct": 91.8, "date": "2026-12-09T19-22Z", "tree": "after a856f9a and 915b338", "provenance": "summary", "source": "handoffs/submission.md, handoffs/writeup.md", "what_moved_it": "wallet, expiry units and countdown fixed; evidence flow re-pointed; no needs-human left in reach" },
+    { "score_pct": 95.6, "date": "2026-12-09T22:33:30Z", "tree": "mainspring@f8a2a0b, bundle index-C5gOuold.js", "counts": {"pass":31,"fail":1,"blocked":1,"needs_human":0}, "provenance": "report", "source": "data/eval-report.md", "what_moved_it": "final: replay imports the registry from the package, DEPLOY records the build env; six protocol criteria adjudicated from transactions; S6 passes on the served copy" }
   ],
+  "open_criteria": {
+    "P3": "fail: the evidence index returns no blobId for the agreement the headless flow uses; migrated rows carry blobId null",
+    "P4": "blocked: no blob to point Seal at, same cause",
+    "consequence": "a historical agreement renders without its evidence blob; fresh agreements verify end to end"
+  },
   "defects_found_between_runs": [
     { "defect": "stage routes rendered 'Stage not found' for links a person would click", "guard": "route tests; 614294f, 7f7eaa6", "evidence": "score 68.3 -> 70.5" },
     { "defect": "receipt writeback existed but no endpoint exposed it", "guard": "GET /api/receipts returns written vs count; 10297c9", "evidence": "P13 pass at 83.8" },
-    { "defect": "evidence expiry written in milliseconds into a unix-seconds field", "guard": "assertUnixSeconds at the write boundary; evidence-expiry.test.ts; a856f9a", "evidence": "stages(0x7c29...) held 1801390298642 before the fix" },
-    { "defect": "countdown mixed Walrus storage epochs with the Sui clock epoch", "guard": "one clock: registry evidenceExpiresAt; retention tests; a856f9a", "evidence": "E5 fail at 87.8 -> pass in acceptance" },
-    { "defect": "injected-wallet path could never send because build-time keys short-circuited it", "guard": "wallet.ts real wallet client + wallet.test.ts; a856f9a", "evidence": "E1 fail at 87.8 -> pass in acceptance" },
-    { "defect": "subscriber lost events older than the RPC's block-range cap", "guard": "bounded Arc backfill windows; 7f8292a, 1b5f029", "evidence": "commit messages; post-10297c9" }
+    { "defect": "evidence expiry written in milliseconds into a unix-seconds field", "guard": "assertUnixSeconds; evidence-expiry.test.ts; a856f9a", "evidence": "stages(0x7c29...) held 1801390298642 before the fix" },
+    { "defect": "countdown mixed Walrus storage epochs with the Sui clock epoch", "guard": "one clock: registry evidenceExpiresAt; retention tests; a856f9a", "evidence": "E5 fail at 87.8 -> pass" },
+    { "defect": "injected-wallet path could never send because build-time keys short-circuited it", "guard": "wallet.ts real wallet client + wallet.test.ts; a856f9a", "evidence": "E1 fail at 87.8 -> pass" },
+    { "defect": "subscriber lost events older than the RPC's block-range cap", "guard": "bounded Arc backfill windows, persisted cursor, 429 backoff; 7f8292a, 1b5f029", "evidence": "replay caught up in 23.2 s, 101 agreements" },
+    { "defect": "migrated evidence rows lacked blobId/endEpoch", "guard": "none yet; index migration incomplete", "evidence": "P3 fail / P4 blocked at 95.6" }
   ]
 }

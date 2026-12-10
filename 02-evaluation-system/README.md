@@ -29,86 +29,101 @@ The 9 manual criteria are the ones that need a judgement or a live party: two-pa
 funding (P5), evidence submission (P6), verification (P8), payment delta (P11), the second full cycle (P15),
 honesty about public EVM data (S6), simulated-surface labelling (E2), and visible evidence risk (E5).
 
-## The harness, and what five runs moved
+## The harness, and what the runs moved
 
 The harness ships as `eval/` on branch `eval-harness` of `etvjay/mainspring`. It executes every automated
 criterion against the deployed system — Arc 5042002, registry `0xe061688e…ad62`, the API, the published
 console, Walrus, Seal, Docker — and records `pass | fail | blocked` with the command and output that decided
-it. `eval/adjudications.json` can move a `needs-human` or `blocked` verdict only, must carry the reads that
-settled it, and can never overrule a `fail`.
+it. `eval/adjudications.json` can move a `needs-human` or `blocked` verdict only, must carry the hash or quoted
+served string that settled it, and can never overrule a `fail`.
 
-**The current scored result is 87.8 %** (30 pass · 2 fail · 0 blocked · 1 needs-human). Source:
-[`data/eval-browser-87.8.md`](../data/eval-browser-87.8.md).
+**Final score: 95.6 %** (31 pass · 1 fail · 1 blocked · 0 needs-human) on `main@f8a2a0b` and the served bundle
+`index-C5gOuold.js` (sha256 `60bb58d5…e716`), 399 s. Source: [`data/eval-report.md`](../data/eval-report.md).
 
-| Group | Weight | Pass | Fail | Blocked | Needs human | Score | Weighted |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Protocol | 40 | 18 | 0 | 0 | 0 | 100.0 % | 40.00 |
-| Security | 25 | 5 | 0 | 0 | 1 | 83.3 % | 20.83 |
-| Experience | 20 | 3 | 2 | 0 | 0 | 60.0 % | 12.00 |
-| Reproducibility | 15 | 4 | 0 | 0 | 0 | 100.0 % | 15.00 |
-| **Overall** | **100** | **30** | **2** | **0** | **1** | **87.8 %** | **87.83** |
+| Group | Weight | Pass | Fail | Blocked | Score | Weighted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Protocol | 40 | 16 | 1 | 1 | 88.9 % | 35.56 |
+| Security | 25 | 6 | 0 | 0 | 100.0 % | 25.00 |
+| Experience | 20 | 5 | 0 | 0 | 100.0 % | 20.00 |
+| Reproducibility | 15 | 4 | 0 | 0 | 100.0 % | 15.00 |
+| **Overall** | **100** | **31** | **1** | **1** | **95.6 %** | **95.56** |
 
-The two failures are E1 (the injected wallet path could not send) and E5 (the expiry countdown used the wrong
-clock and the stored expiry was in milliseconds). The one needs-human is S6, the honesty of the privacy copy
-about public EVM data. Neither failure is a protocol failure; both were real product defects, and both were
-fixed after this score was recorded (below).
+Zero criteria are left to human judgement. Each of the 33 is either measured by the runner or settled by an
+adjudication carrying a transaction hash, a balance, or a string quoted from the served asset.
 
-**This number is a recomputation, not a fresh full run.** The last complete `pnpm eval` was 83.8 %
-([`data/eval-report.md`](../data/eval-report.md), harness `b6bf8a9`, `main@10297c9`, serving
-`index-DCKPXs5d.js`). The 87.8 replaces three browser verdicts — E1, E2, E5 — in that run's rows using the
-harness's own `score()`. The 28 other rows are unchanged from 83.8. The report says so, and this document
-keeps that distinction rather than presenting 87.8 as a clean end-to-end run.
+### The two open criteria are a data defect, not behaviour
 
-### The progression, and why each step is evidence
+P3 (ciphertext retrievable from Walrus) fails and P4 (an outsider cannot decrypt) is blocked for the same
+reason: the API's evidence index returns no `blobId` for the agreement the headless flow uses. The flow asks
+for the blob, gets `""`, and the aggregator URL degenerates to `/v1/blobs/`.
 
-Every increase follows a defect the harness found, not a loosening of the rubric.
+The cause is historical. Of the evidenced stages in the index on this host, rows migrated from the retired
+sandbox carry `blobId: null` and `endEpoch: null`, because that metadata lived on the sandbox and was not
+carried across. A read at 2026-12-10T05:50Z on agreement `0x7c29844b…` shows the shape directly:
+`evidenceHash 0xd45850d8…` present, `blobId null`, `endEpoch null`.
+
+New evidence is correct. In the same final run the browser cycle sealed, uploaded and settled a fresh
+agreement `0x3d9574…`; its blob `18gBrMvZ…FXhI` fetched from the aggregator at HTTP 200, 661 bytes, its
+commitment matched `stages()`, and the verifier decrypted it. Say the consequence plainly: **a historical
+agreement renders without its evidence blob; new ones are correct.** P3 would pass if the flow pointed at a
+fresh agreement, and this repository does not report it as a pass until it does.
+
+A second data defect, smaller but the same class: migrated rows serve `evidenceExpiresAt` in milliseconds
+(`1801390298642`) where the chain holds seconds (`1801390298`). Fresh writes have been correct since the unit
+fix; the migrated rows are 1000× too large and the console normalises them on read.
+
+### The progression, and the run that went backwards
 
 | Score | Tree / harness | What changed, and what it proved |
 | ---: | --- | --- |
-| 50.6 % | `a1ba7f4`, first harness | Baseline. Protocol core passed; the public console shipped no party token, the draft endpoint 500'd on an empty Sui wallet, the chain-state table overflowed 186 px at 390 px, and `make migrate` matched no package |
-| 68.3 % | before `10297c9` | Dead stage routes: every link a person would click rendered "Stage not found". The harness clicked them; the build had not |
-| 70.5 % | `main@10297c9` | Stage routes reachable, receipt writeback observable on SSE, R1 proved the served bundle was a rebuild of the tree. E1 now blocked only at the wallet step |
+| 50.6 % | `a1ba7f4`, first harness | Baseline. Protocol core passed; the public console shipped no party token, the draft endpoint 500'd on an empty Sui wallet, the chain-state table overflowed 186 px, `make migrate` matched no package |
+| 68.3 % | before `10297c9` | Dead stage routes: every link a person would click rendered "Stage not found" |
+| 70.5 % | `main@10297c9` | Stage routes reachable, receipt writeback observable on SSE, R1 proved the served bundle was a rebuild of the tree |
 | 83.8 % | `10297c9`, harness `b6bf8a9` | Six protocol criteria adjudicated from on-chain hashes; P13 writeback pass; axe and mobile overflow fixed |
-| 87.8 % | `10297c9`, harness `a1f05ad` | The browser driver settled all three experience criteria: E2 pass, **E1 fail** (build-time demo keys had short-circuited the wallet branch on every previous green run), **E5 fail** (milliseconds written where the contract reads seconds; countdown mixed storage and clock epochs) |
+| 87.8 % | `10297c9`, harness `a1f05ad` | Browser driver settled all three experience criteria: E2 pass, **E1 fail** (wallet path never executed behind demo keys), **E5 fail** (millisecond expiry; two-clock countdown) |
+| **81.6 %** | same tree, one hour later | **A service fault, not a code change.** The Walrus writer aborted in `balance::split`; P3/P4/E1/E5 failed downstream. Measuring a live system means an infrastructure fault moves the number |
+| 91.8 % | after `a856f9a`/`915b338` | Wallet, units and countdown fixed; the evidence flow re-pointed; no needs-human left in reach |
+| 95.6 % | `f8a2a0b`, final run | Final written fixes: replay imports the registry from the package, DEPLOY records the build env with the hash; P1/P5/P6/P8/P11/P15 adjudicated from transactions; S6 passes on the served copy |
 
-The 68.3 entry is weaker evidence than the others: it is named in the owner's summary
-([`handoffs/capy-post.md`]) but no separate run report survives on the drive. It is marked as such in
-[`data/eval-progression.json`](../data/eval-progression.json).
+The 68.3, 91.8 and 81.6 points have weaker provenance than the others: 68.3 and 91.8 are named in the
+owner's submission and writeup, and the 81.6 dip is recorded in the same summary and the Captain's account, but
+the harness report was overwritten between runs and no separate file survives for them. They are marked as such
+in [`data/eval-progression.json`](../data/eval-progression.json). Their direction and cause are not in doubt;
+their exact composition is.
 
-The two failures at 87.8 are the most useful in the document because of *how* they were found:
+The 81.6 is the most useful row in the table. It shows the number is an observation of a deployment, not a
+property of a repository: a clean clone was green throughout that hour, and the tests that mattered were the
+ones asking a live writer to store a blob.
 
-- **E1.** `getConnectorClient` returns a viem base client, so `wallet.sendTransaction` did not exist. Every
-  earlier green demo took the `VITE_DEMO_*` local-key branch first and never touched the wallet path. The
-  published build held no keys, which is why it failed; the fix (`frontend/src/lib/chain/wallet.ts`) builds a
-  real wallet client, switches the chain, and maps rejection and wrong-network errors. A regression test feeds
-  a base-client-shaped connector and fails if the bug returns.
-- **E5.** The backend wrote `Date.now() + epochs × 86,400 × 1000` into a `uint64` the contract validates as
-  unix seconds against `block.timestamp`, so the retention floor could never fail — a 1000× value passes every
-  bound. The stage page separately subtracted a Walrus storage epoch from the Sui clock epoch, rendering a live
-  blob as "0 left". The fix writes seconds behind `assertUnixSeconds`, makes the registry's
-  `evidenceExpiresAt` the single clock, and tolerates legacy millisecond rows on read via `toUnixSeconds`.
+### Reliability work that the runs forced
 
-### After 87.8: the acceptance run
+- **Bounded backfill.** The Arc subscriber walks block windows with 429-aware backoff and persists the cursor
+  per window, so a long gap resumes instead of being lost to the RPC's range cap. A replay from the registry
+  deployment block on a fresh `DATA_DIR` reached `caughtUp: true` in 23.2 s, applying 76 events across 101
+  agreements.
+- **Rebuild from events.** Agreements are reconstructed from `AgreementRegistered`, not only updated if
+  already known; a fresh index can be rebuilt from chain events alone.
+- **Writeback retry.** Receipts without a writeback are retried on start and every 60 s, idempotent on the
+  eventId. On the hosted instance `/api/receipts` reported 76/76 written at the final run, and 79/79 at a
+  later read.
 
-Both defects are fixed on `fix/console-wallet@a856f9a`, deployed as
-`index-BAPbb2Fb.js` (sha256 `08aa3322…`). An acceptance run with an injected wallet and **no** `VITE_DEMO_*`
-keys completed the full cycle on agreement `0x6e0f1cc2…` — six transactions, stage 0 SETTLED, evidence expiry
-`1800729483` (seconds), `pendingWithdrawals` 0. E1 and E5 pass on that run.
+### The gap that remains: no cold-stack criterion
 
-Two limits are kept visible. The acceptance run drove **a locally launched API from the same commit**, not the
-published API; that distinction is stated in the run report and repeated here. And no full harness run has been
-scored on the deployed stack since, so **there is no post-fix overall score**. Reading E1 and E5 into the 87.8
-table would give 95.8 %, and this repository does not print that number because no run measured it.
+No criterion stands the stack up in a **second environment**. R1 proves a clean clone builds and reproduces the
+served bundle; it does not prove the deployment can be recreated. That gap is not theoretical: a wrong package
+id and a stale image tag survived into production for an hour while every code check stayed green.
+
+The fix has a shape worth naming: the harness should `docker compose` the API and Postgres from scratch on a
+clean host, point a console build at that instance via `runtime-config.json`, run one full cycle, and compare
+the result with the hosted instance. That turns deployment drift into a failing criterion instead of an
+incident report. It is future work, and this section is where it should land.
 
 ### What the progression demonstrates
 
 The rubric is not a thermometer. Each step localised a defect the previous green had hidden: routes nobody
 clicked, a writeback nobody could see, a unit nobody compared, a countdown nobody checked against the chain, a
-wallet path no demo key had ever exercised. The aggregate is the least interesting column; the column that
-matters is what moved between rows.
-
-The harness also showed that its own criteria can be wrong — P14 is a design decision expressed as a test, and
-the honest response was an ADR (0009), not a contrivance to make the test pass.
+wallet path no demo key had ever exercised, a writer whose coin view had gone stale. The aggregate is the least
+interesting column; the column that matters is what moved between rows, in both directions.
 
 ## The replay suite: a mutation control
 
@@ -170,10 +185,11 @@ gates changed colour across that window.
 
 ### What the harness misses
 
-- **A probe can encode the wrong property.** D5 asserts that the expiry arithmetic uses
-  `agreementEnd + dispute tail`; it says nothing about the *unit*. The service wrote milliseconds into that
-  field and the probe passed, because 1801390298642 is comfortably above any seconds-based floor. The harness
-  caught it later as E5. Six green probes did not mean six true properties.
+- **A probe can encode the wrong property, and one did.** The original D5 probe asserted the expiry
+  arithmetic only, not the unit; the service wrote milliseconds and the probe passed, because 1801390298642 is
+  comfortably above any seconds-based floor. The harness caught it later as E5, and the probe has since been
+  strengthened: it now imports the shipped `retention.ts` and asserts that a millisecond value is refused at
+  the write boundary. Six green probes once did not mean six true properties.
 - **Defects with no written probe.** The suite catches a defect only if someone encodes it. Its 6/6 rate is
   measured on defects that were already known, so it measures *guard testability*, not discovery power. A
   genuinely novel failure — say, a wrong-but-plausible policy evaluation rule — has no probe and no expected

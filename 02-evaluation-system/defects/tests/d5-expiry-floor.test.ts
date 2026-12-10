@@ -1,28 +1,22 @@
 import { RETENTION } from "@mainspring/shared";
 import { expect, it } from "vitest";
-import { evaluate, extract, source } from "./support";
+import { load, source } from "./support";
 
 /**
- * D5 — evidence expiry submitted below the on-chain floor.
- * The service must reject a retention window shorter than agreement end + the
- * dispute tail, and the floor must come from the contract's constant, not a literal.
+ * D5 — evidence expiry below the on-chain floor, and the unit error that hid it.
+ * The floor must be agreementEnd + the dispute tail, and a millisecond value must be
+ * refused before it reaches a uint64 the contract reads as seconds.
  */
-it("D5: the evidence floor is agreementEnd + the 30-day dispute tail", () => {
-  const arithmetic = extract(
-    "backend/src/index.ts",
-    /const minExpiry =\s*([^;]+);/,
-  );
-  const scope = {
-    BigInt,
-    agreement: { agreementEnd: 1_000_000 },
-    config: { limits: { disputeTailSeconds: RETENTION.disputeTailSeconds } },
+it("D5: the floor is agreementEnd + the dispute tail, and milliseconds are refused", async () => {
+  const retention = (await load("backend/src/evidence/retention.ts")) as {
+    retentionFloorSeconds: (agreementEnd: number, tail?: number) => number;
+    assertUnixSeconds: (value: number, field: string) => number;
   };
-  const minExpiry = evaluate(arithmetic, scope) as bigint;
 
-  expect(minExpiry).toBe(1_000_000n + BigInt(RETENTION.disputeTailSeconds));
-  expect(minExpiry).toBeGreaterThan(1_000_000n + 300n); // the reported 5-minute tail fails the floor
+  expect(retention.retentionFloorSeconds(1_000_000)).toBe(1_000_000 + RETENTION.disputeTailSeconds);
+  expect(retention.assertUnixSeconds(1_801_390_298, "evidenceExpiresAt")).toBe(1_801_390_298);
+  expect(() => retention.assertUnixSeconds(1_801_390_298_642, "evidenceExpiresAt")).toThrow(/unix seconds/);
 
-  const body = source("backend/src/index.ts");
-  expect(body).toMatch(/if \(evidenceExpiresAt < minExpiry\)/);
-  expect(body).toMatch(/retention shorter than agreement end \+ dispute tail/);
+  expect(source("backend/src/index.ts")).toMatch(/retentionFloorSeconds\(agreement\.agreementEnd\)/);
+  expect(source("backend/src/index.ts")).toMatch(/if \(evidenceExpiresAt < minExpiry\)/);
 });
